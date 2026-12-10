@@ -50,6 +50,8 @@ const TEXTES = {
   choixFait:        "Fait",
   choixFaire:       "À faire",
   choixNA:          "Ne s'applique pas",
+  datePrevue:       "Date prévue (facultatif)",
+  prevuLe:          "Prévu le",
   nonVerifie:       "Pas encore vérifié",
 
   bilanTitre:       "Mon bilan",
@@ -458,16 +460,16 @@ const LISTE = [
 //    Les 3 premières reprennent Brio.
 // ─────────────────────────────────────────────────────────────
 const COULEURS = {
-  marine:           "#0f263e",   // bandeau du haut, titres et texte (Brio)
-  bouton:           "#0e67d6",   // boutons et liens (Brio)
-  boutonSurvol:     "#0b54ae",   // bouton sous la souris (Brio)
+  marine:           "#3a3a3a",   // titres et texte (gris foncé, Cool Gray 11 assombri)
+  bouton:           "#e30513",   // boutons et liens (rouge ULaval, PMS 485)
+  boutonSurvol:     "#c00410",   // bouton sous la souris (rouge ULaval foncé)
   fondPage:         "#f4f6f8",   // fond gris pâle derrière les cartes
-  bordures:         "#d0d8e1",   // contours des cartes et des champs
-  texteSecondaire:  "#5b6875",   // petits textes gris
-  alerte:           "#bb000c",   // pastille de l'onglet Mon bilan et statut « à régler » (rouge)
-  aFaire:           "#c98400",   // réponse « À faire » (orange)
-  fait:             "#1a7f37",   // réponse « Fait » et barres de progression (vert)
-  neSAppliquePas:   "#5b6875",   // réponse « Ne s'applique pas » (gris)
+  bordures:         "#d9d9d9",   // contours des cartes et des champs
+  texteSecondaire:  "#515151",   // petits textes gris (Cool Gray 11, ULaval)
+  alerte:           "#e30513",   // pastille de l'onglet Mon bilan et statut « à régler » (rouge ULaval)
+  aFaire:           "#a86a00",   // réponse « À faire » (orange foncé, lisible sur blanc)
+  fait:             "#357a55",   // réponse « Fait » et barres de progression (vert foncé, lisible sur blanc)
+  neSAppliquePas:   "#515151",   // réponse « Ne s'applique pas » (gris, Cool Gray 11, ULaval)
 };
 
 
@@ -478,14 +480,17 @@ const COULEURS = {
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-  :root { --marine: #0f263e; --bleu: #0e67d6; --bleu-fonce: #0b54ae; --gris: #5b6875; --ligne: #d0d8e1; --fond: #f4f6f8;
-          --rouge: #bb000c; --rouge-f: #fdeceb; --orange: #8a5a00; --orange-f: #fff4de; --vert: #1a7f37; --vert-f: #e6f4ea; --faire: #c98400; --na: #5b6875; }
+  /* Identité visuelle de l'Université Laval : rouge #e30513 (PMS 485), or #ffc103 (PMS 116),
+     gris #515151 (Cool Gray 11). Titres en Overpass, texte en Source Sans 3. */
+  :root { --marine: #3a3a3a; --bleu: #e30513; --bleu-fonce: #c00410; --gris: #515151; --ligne: #d9d9d9; --fond: #f4f6f8;
+          --rouge: #e30513; --rouge-f: #fdeceb; --orange: #8a5a00; --orange-f: #fff4de; --vert: #357a55; --vert-f: #e7f2ec; --faire: #a86a00; --na: #515151; --or: #ffc103; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; font-family: "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; color: var(--marine); background: var(--fond); font-size: 15px; line-height: 1.45; }
-  header { background: var(--marine); color: #fff; padding: 18px 28px 0; }
+  header { background: var(--rouge); color: #fff; padding: 18px 28px 0; border-top: 6px solid var(--or); }
+  h1, h2, h3 { font-family: "Overpass", "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; }
   header h1 { margin: 0; font-size: 22px; font-weight: 700; }
   header p { margin: 2px 0 12px; opacity: .8; font-size: 14px; }
   nav { display: flex; gap: 4px; }
@@ -518,13 +523,17 @@ const COULEURS = {
   .choix input[value=na]:checked + label { background: var(--na); color: #fff; }
   .choix input[value=oui]:checked + label { background: var(--bleu); color: #fff; }
   .choix input[value=non]:checked + label { background: var(--na); color: #fff; }
+  .echeance { grid-column: 2; justify-self: end; display: flex; align-items: center; gap: 8px; }
+  .echeance label { font-size: 12px; color: var(--gris); }
+  .echeance input[type=date] { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--ligne); border-radius: 4px; color: var(--marine); background: #fff; width: auto; }
+  .quand { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--orange); }
   .entete-bilan { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
   .compte { text-align: right; }
   .compte strong { font-size: 30px; display: block; line-height: 1; }
   .barre { height: 10px; background: #e4e9ee; border-radius: 5px; overflow: hidden; margin: 12px 0 4px; }
   .barre div { height: 100%; background: var(--vert); }
   .niveau h2 { display: flex; align-items: center; gap: 10px; }
-  .niveau h2 .num { background: var(--marine); color: #fff; border-radius: 50%; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+  .niveau h2 .num { background: var(--rouge); color: #fff; border-radius: 50%; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
   .niveau .aide { color: var(--gris); margin: -4px 0 8px; }
   .a-traiter { list-style: none; margin: 0; padding: 0; }
   .a-traiter li { padding: 10px 0; border-top: 1px solid #eef1f4; }
@@ -554,7 +563,7 @@ const COULEURS = {
   .niveaux .barre { margin: 4px 0 2px; }
   .niveaux .libelle { font-size: 13px; font-weight: 600; }
   .lien-aide { font-size: 14px; color: var(--bleu); }
-  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } .rangee, .niveaux { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } .rangee, .niveaux { grid-template-columns: 1fr; } .echeance { grid-column: 1; justify-self: start; } }
   @media print {
     header, #page-verifier, #page-favori, .actions, footer, .petit-bouton { display: none !important; }
     #page-bilan { display: block !important; }
@@ -641,7 +650,7 @@ const COULEURS = {
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const CHOIX = [["fait", TEXTES.choixFait], ["faire", TEXTES.choixFaire], ["na", TEXTES.choixNA]];
   const CLE = "liste-verification-session";   // sauvegarde automatique dans ce navigateur
-  const reponses = {}, profil = {};            // profil : réponses Oui/Non aux questions de départ
+  const reponses = {}, profil = {}, dates = {};   // profil : réponses Oui/Non ; dates : échéances des points « À faire »
 
   // Couleurs de la partie 6
   if (typeof COULEURS === "object") {
@@ -697,7 +706,18 @@ const COULEURS = {
         <div class="choix" role="radiogroup" aria-label="${esc(it.texte)}">
           ${CHOIX.map(([v, l]) => `<input type="radio" name="${esc(it.id)}" id="${esc(it.id)}-${v}" value="${v}"><label for="${esc(it.id)}-${v}">${esc(l)}</label>`).join("")}
         </div>
+        <div class="echeance" hidden><label for="${esc(it.id)}-date">${esc(TEXTES.datePrevue)}</label><input type="date" id="${esc(it.id)}-date" data-id="${esc(it.id)}"></div>
       </div>`).join("") + `</div>`).join("") + `</div>`).join("");
+
+  function majEcheances() {   // le champ de date n'apparaît que pour les réponses « À faire »
+    document.querySelectorAll("#liste .item").forEach(e => {
+      const inp = e.querySelector(".echeance input");
+      if (inp) inp.value = dates[e.dataset.id] || "";
+      const ch = e.querySelector(".echeance");
+      if (ch) ch.hidden = reponses[e.dataset.id] !== "faire";
+    });
+  }
+  majEcheances();
 
   function appliquerProfil() {   // masque les points et les titres sans point visible
     document.querySelectorAll("#liste .item").forEach(e => e.hidden = masque(LISTE.find(it => it.id === e.dataset.id)));
@@ -705,7 +725,7 @@ const COULEURS = {
   }
 
   // Sauvegarde automatique
-  function etat() { return { outil: "liste-verification-session", version: 2, sigle: $("#sigle").value.trim(), session: $("#session").value, profil, reponses, date: new Date().toISOString().slice(0, 10) }; }
+  function etat() { return { outil: "liste-verification-session", version: 2, sigle: $("#sigle").value.trim(), session: $("#session").value, profil, reponses, dates, date: new Date().toISOString().slice(0, 10) }; }
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat())); } catch (e) { /* navigateur sans sauvegarde : on continue sans */ } }
   function charger(d) {
     if (!d || d.outil !== "liste-verification-session" || typeof d.reponses !== "object") return false;
@@ -713,11 +733,14 @@ const COULEURS = {
     $("#session").value = SESSIONS.some(s => s.id === d.session) ? d.session : (SESSIONS[0] && SESSIONS[0].id);
     for (const k of Object.keys(reponses)) delete reponses[k];
     for (const k of Object.keys(profil)) delete profil[k];
+    for (const k of Object.keys(dates)) delete dates[k];
     document.querySelectorAll("input[type=radio]").forEach(r => r.checked = false);
     // « À corriger » (ancienne version de l'outil) devient « À faire »
     for (const it of LISTE) { const v = d.reponses[it.id] === "corriger" ? "faire" : d.reponses[it.id]; if (CHOIX.some(([c]) => c === v)) { reponses[it.id] = v; document.getElementById(`${it.id}-${v}`).checked = true; } }
+    const dd = (d && typeof d.dates === "object" && d.dates) || {};
+    for (const it of LISTE) { const v = dd[it.id]; if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) dates[it.id] = v; }
     for (const q of QUESTIONS) { const v = (d.profil || {})[q.id]; if (v === "oui" || v === "non") { profil[q.id] = v; document.getElementById(`q-${q.id}-${v}`).checked = true; } }
-    appliquerProfil(); majPastille();
+    appliquerProfil(); majEcheances(); majPastille();
     return true;
   }
 
@@ -729,14 +752,15 @@ const COULEURS = {
     const avant = quest ? profil[cle] : reponses[cle];
     if (avant !== r.value) return;          // nouveau choix : traité par « change »
     r.checked = false;
-    if (quest) { delete profil[cle]; appliquerProfil(); } else delete reponses[cle];
-    majPastille(); sauver();
+    if (quest) { delete profil[cle]; appliquerProfil(); } else { delete reponses[cle]; delete dates[cle]; }
+    majEcheances(); majPastille(); sauver();
   });
 
   document.addEventListener("change", e => {
     const r = e.target;
-    if (r.type === "radio" && r.name.startsWith("q-")) { profil[r.name.slice(2)] = r.value; appliquerProfil(); }
-    else if (r.type === "radio") reponses[r.name] = r.value;
+    if (r.type === "date") { const id = r.dataset.id; if (r.value) dates[id] = r.value; else delete dates[id]; }
+    else if (r.type === "radio" && r.name.startsWith("q-")) { profil[r.name.slice(2)] = r.value; appliquerProfil(); }
+    else if (r.type === "radio") { reponses[r.name] = r.value; majEcheances(); }
     if (r.id !== "fichier") { majPastille(); sauver(); }
   });
   $("#sigle").addEventListener("input", sauver);
@@ -802,7 +826,8 @@ const COULEURS = {
       const faitsNiv = applicables.filter(it => it.niveau === p.niveau && reponses[it.id] === "fait");
       html += `<div class="carte niveau"><h2><span class="num">${p.niveau}</span>${esc(p.titre)}</h2><p class="aide">${esc(p.aide)}</p>` +
         (items.length ? `<ul class="a-traiter">${items.map(it => { const [cl, lib] = ETIQ[reponses[it.id]];
-          return `<li><span class="etiquette ${cl}">${esc(lib)}</span>${esc(it.texte).replace(/\n/g, "<br>")}<div class="ou">${esc(chemin(it))}</div>
+          const quand = reponses[it.id] === "faire" && dates[it.id] ? `<div class="quand">📅 ${esc(TEXTES.prevuLe)} ${esc(jourTexte(new Date(dates[it.id] + "T00:00:00")))}</div>` : "";
+          return `<li><span class="etiquette ${cl}">${esc(lib)}</span>${esc(it.texte).replace(/\n/g, "<br>")}<div class="ou">${esc(chemin(it))}</div>${quand}
             <p class="pq"><b>${esc(TEXTES.pourquoi)}</b> ${esc(it.pourquoi)}</p>${aide(it)}</li>`; }).join("")}</ul>`
           : `<p class="pret">✔ ${esc(TEXTES.toutPret)}</p>`) +
         (faitsNiv.length ? `<details><summary>${esc(TEXTES.dejaFaits)} (${faitsNiv.length})</summary><ul>${faitsNiv.map(it => `<li>${esc(it.texte).replace(/\n/g, "<br>")}</li>`).join("")}</ul></details>` : "") +
