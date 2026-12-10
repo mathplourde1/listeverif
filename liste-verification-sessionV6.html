@@ -75,7 +75,7 @@ const TEXTES = {
   piedDePage:       "Une question ? Écrivez à votre conseillère ou conseiller en pédagogie universitaire (CPU).",
 
   // Date de la version : à changer à chaque mise à jour, pour que les profs sachent si leur favori est à jour
-  version:          "3 décembre 2026",
+  version:          "10 décembre 2026",
 
   // Onglet « Ajouter à mes favoris »
   favoriTitre:      "Ajouter l'outil à mes favoris",
@@ -169,6 +169,8 @@ const PRIORITES = [
 //    niveau   : 1, 2 ou 3 (voir la partie 4).
 //    pourquoi : l'effet sur les étudiants, affiché dans le bilan.
 //    siCours  : facultatif, l'id d'une question de départ (partie 3) ; sinon "".
+//    siPoint  : facultatif, l'id d'un autre point (sous-point) ; visible seulement si la réponse
+//               à ce point est « Fait » ou « À faire ».
 //    lienAide : facultatif, l'adresse complète d'une page du Centre d'aide Brio ; sinon "".
 // ─────────────────────────────────────────────────────────────
 const LISTE = [
@@ -421,33 +423,87 @@ const LISTE = [
 
   // ===== Communication =====
   {
-    id:            "outils-communication",
-    categorie:     "Communication",
-    sousCategorie: "",
-    texte:         "Les outils de communication sont en place : Teams, Zoom, forum.",
-    niveau:        1,
-    pourquoi:      "Les étudiants doivent savoir dès le premier jour où et comment joindre l'équipe enseignante.",
-    siCours:       "",
-    lienAide:      "",
-  },
-  {
     id:            "politique-communication",
     categorie:     "Communication",
     sousCategorie: "",
-    texte:         "La politique de communication est clairement définie dans les renseignements généraux (outils utilisés, délais de réponse).",
+    texte:         "La politique de communication est clairement définie dans les renseignements généraux (outils et canaux utilisés, délais de réponse, disponibilité, etc.).",
     niveau:        1,
     pourquoi:      "Des règles claires évitent les messages en double et les attentes irréalistes.",
     siCours:       "",
     lienAide:      "",
   },
   {
-    id:            "forum",
+    id:            "forums-brio",
     categorie:     "Communication",
     sousCategorie: "",
-    texte:         "Les regroupements et les canaux de base sont en place dans le forum.",
+    texte:         "L'outil « Forums Brio » est déployé.",
+    niveau:        1,
+    pourquoi:      "Le forum est l'espace officiel d'échange du cours : déployé dès le départ, il oriente les questions au bon endroit.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "forums-brio-depart",
+    categorie:     "Communication",
+    sousCategorie: "",
+    texte:         "Les regroupements, canaux et discussions de départ sont saisis.",
     niveau:        1,
     pourquoi:      "Des canaux en place dès le départ orientent les questions au bon endroit.",
     siCours:       "",
+    siPoint:       "forums-brio",
+    lienAide:      "",
+  },
+  {
+    id:            "teams",
+    categorie:     "Communication",
+    sousCategorie: "",
+    texte:         "L'outil « Teams » est déployé.",
+    niveau:        1,
+    pourquoi:      "Les étudiants doivent savoir dès le premier jour où et comment joindre l'équipe enseignante.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "teams-canaux",
+    categorie:     "Communication",
+    sousCategorie: "",
+    texte:         "Les canaux et messages d'introduction sont saisis.",
+    niveau:        1,
+    pourquoi:      "Un message d'introduction dans chaque canal précise son usage et réduit les messages égarés.",
+    siCours:       "",
+    siPoint:       "teams",
+    lienAide:      "",
+  },
+  {
+    id:            "teams-rencontres",
+    categorie:     "Communication",
+    sousCategorie: "",
+    texte:         "Les rencontres en classe virtuelle Teams sont planifiées dans le canal Général.",
+    niveau:        1,
+    pourquoi:      "Des rencontres planifiées à l'avance permettent aux étudiants de bloquer leur horaire.",
+    siCours:       "",
+    siPoint:       "teams",
+    lienAide:      "",
+  },
+  {
+    id:            "zoom",
+    categorie:     "Communication",
+    sousCategorie: "",
+    texte:         "L'outil « Zoom » est déployé.",
+    niveau:        1,
+    pourquoi:      "Déployer l'outil avant la session évite les pépins techniques le jour de la première rencontre.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "zoom-rencontres",
+    categorie:     "Communication",
+    sousCategorie: "",
+    texte:         "Les rencontres en classe virtuelle Zoom sont planifiées dans l'outil Brio.",
+    niveau:        1,
+    pourquoi:      "Planifiées dans Brio, les rencontres apparaissent directement dans le calendrier du cours.",
+    siCours:       "",
+    siPoint:       "zoom",
     lienAide:      "",
   },
 
@@ -512,6 +568,8 @@ const COULEURS = {
   .lien-fichier { color: var(--bleu); cursor: pointer; text-decoration: underline; font-size: 14px; }
   .consigne { color: var(--gris); margin: 0 0 6px; }
   .texte-point { white-space: pre-line; }
+  .texte-point.sous-point { padding-left: 20px; }
+  .texte-point.sous-point::before { content: "• "; color: var(--gris); }
   .item { display: grid; grid-template-columns: 1fr auto; gap: 8px 18px; align-items: center; padding: 10px 0; border-top: 1px solid #eef1f4; }
   .choix { display: flex; border: 1px solid var(--ligne); border-radius: 4px; overflow: hidden; }
   .choix input { position: absolute; opacity: 0; pointer-events: none; }
@@ -687,7 +745,8 @@ const COULEURS = {
         <input type="radio" name="q-${esc(q.id)}" id="q-${esc(q.id)}-oui" value="oui"><label for="q-${esc(q.id)}-oui">${esc(TEXTES.oui)}</label>
         <input type="radio" name="q-${esc(q.id)}" id="q-${esc(q.id)}-non" value="non"><label for="q-${esc(q.id)}-non">${esc(TEXTES.non)}</label>
       </div></div>`).join("");
-  const masque = it => it.siCours && profil[it.siCours] === "non";
+  const masque = it => (it.siCours && profil[it.siCours] === "non") ||
+    (it.siPoint && reponses[it.siPoint] !== "fait" && reponses[it.siPoint] !== "faire");
 
   // Liste de vérification, regroupée par catégorie et sous-catégorie
   function grouper(items) {
@@ -702,7 +761,7 @@ const COULEURS = {
   $("#liste").innerHTML = grouper(LISTE).map(c => `<div class="groupe"><h2 style="margin-top:22px">${esc(c.nom)}</h2>` + c.sous.map(s =>
     `<div class="groupe">${s.nom ? `<h3>${esc(s.nom)}</h3>` : ""}` + s.items.map(it => `
       <div class="item" data-id="${esc(it.id)}">
-        <div class="texte-point">${esc(it.texte)}</div>
+        <div class="texte-point${it.siPoint ? " sous-point" : ""}">${esc(it.texte)}</div>
         <div class="choix" role="radiogroup" aria-label="${esc(it.texte)}">
           ${CHOIX.map(([v, l]) => `<input type="radio" name="${esc(it.id)}" id="${esc(it.id)}-${v}" value="${v}"><label for="${esc(it.id)}-${v}">${esc(l)}</label>`).join("")}
         </div>
@@ -753,14 +812,14 @@ const COULEURS = {
     if (avant !== r.value) return;          // nouveau choix : traité par « change »
     r.checked = false;
     if (quest) { delete profil[cle]; appliquerProfil(); } else { delete reponses[cle]; delete dates[cle]; }
-    majEcheances(); majPastille(); sauver();
+    appliquerProfil(); majEcheances(); majPastille(); sauver();
   });
 
   document.addEventListener("change", e => {
     const r = e.target;
     if (r.type === "date") { const id = r.dataset.id; if (r.value) dates[id] = r.value; else delete dates[id]; }
     else if (r.type === "radio" && r.name.startsWith("q-")) { profil[r.name.slice(2)] = r.value; appliquerProfil(); }
-    else if (r.type === "radio") { reponses[r.name] = r.value; majEcheances(); }
+    else if (r.type === "radio") { reponses[r.name] = r.value; appliquerProfil(); majEcheances(); }
     if (r.id !== "fichier") { majPastille(); sauver(); }
   });
   $("#sigle").addEventListener("input", sauver);
@@ -827,7 +886,7 @@ const COULEURS = {
       html += `<div class="carte niveau"><h2><span class="num">${p.niveau}</span>${esc(p.titre)}</h2><p class="aide">${esc(p.aide)}</p>` +
         (items.length ? `<ul class="a-traiter">${items.map(it => { const [cl, lib] = ETIQ[reponses[it.id]];
           const quand = reponses[it.id] === "faire" && dates[it.id] ? `<div class="quand">📅 ${esc(TEXTES.prevuLe)} ${esc(jourTexte(new Date(dates[it.id] + "T00:00:00")))}</div>` : "";
-          return `<li><span class="etiquette ${cl}">${esc(lib)}</span>${esc(it.texte).replace(/\n/g, "<br>")}<div class="ou">${esc(chemin(it))}</div>${quand}
+          return `<li><span class="etiquette ${cl}">${esc(lib)}</span>${it.siPoint ? "<span class=\"sous-point\">· </span>" : ""}${esc(it.texte).replace(/\n/g, "<br>")}<div class="ou">${esc(chemin(it))}</div>${quand}
             <p class="pq"><b>${esc(TEXTES.pourquoi)}</b> ${esc(it.pourquoi)}</p>${aide(it)}</li>`; }).join("")}</ul>`
           : `<p class="pret">✔ ${esc(TEXTES.toutPret)}</p>`) +
         (faitsNiv.length ? `<details><summary>${esc(TEXTES.dejaFaits)} (${faitsNiv.length})</summary><ul>${faitsNiv.map(it => `<li>${esc(it.texte).replace(/\n/g, "<br>")}</li>`).join("")}</ul></details>` : "") +
