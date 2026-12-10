@@ -458,16 +458,16 @@ const LISTE = [
 //    Les 3 premières reprennent Brio.
 // ─────────────────────────────────────────────────────────────
 const COULEURS = {
-  marine:           "#0f263e",   // bandeau du haut, titres et texte (Brio)
-  bouton:           "#0e67d6",   // boutons et liens (Brio)
-  boutonSurvol:     "#0b54ae",   // bouton sous la souris (Brio)
+  marine:           "#3a3a3a",   // titres et texte (gris foncé, Cool Gray 11 assombri)
+  bouton:           "#e30513",   // boutons et liens (rouge ULaval, PMS 485)
+  boutonSurvol:     "#c00410",   // bouton sous la souris (rouge ULaval foncé)
   fondPage:         "#f4f6f8",   // fond gris pâle derrière les cartes
-  bordures:         "#d0d8e1",   // contours des cartes et des champs
-  texteSecondaire:  "#5b6875",   // petits textes gris
-  alerte:           "#bb000c",   // pastille de l'onglet Mon bilan et statut « à régler » (rouge)
-  aFaire:           "#c98400",   // réponse « À faire » (orange)
-  fait:             "#1a7f37",   // réponse « Fait » et barres de progression (vert)
-  neSAppliquePas:   "#5b6875",   // réponse « Ne s'applique pas » (gris)
+  bordures:         "#d9d9d9",   // contours des cartes et des champs
+  texteSecondaire:  "#515151",   // petits textes gris (Cool Gray 11, ULaval)
+  alerte:           "#e30513",   // pastille de l'onglet Mon bilan et statut « à régler » (rouge ULaval)
+  aFaire:           "#a86a00",   // réponse « À faire » (orange foncé, lisible sur blanc)
+  fait:             "#357a55",   // réponse « Fait » et barres de progression (vert foncé, lisible sur blanc)
+  neSAppliquePas:   "#515151",   // réponse « Ne s'applique pas » (gris, Cool Gray 11, ULaval)
 };
 
 
@@ -478,14 +478,17 @@ const COULEURS = {
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-  :root { --marine: #0f263e; --bleu: #0e67d6; --bleu-fonce: #0b54ae; --gris: #5b6875; --ligne: #d0d8e1; --fond: #f4f6f8;
-          --rouge: #bb000c; --rouge-f: #fdeceb; --orange: #8a5a00; --orange-f: #fff4de; --vert: #1a7f37; --vert-f: #e6f4ea; --faire: #c98400; --na: #5b6875; }
+  /* Identité visuelle de l'Université Laval : rouge #e30513 (PMS 485), or #ffc103 (PMS 116),
+     gris #515151 (Cool Gray 11). Titres en Overpass, texte en Source Sans 3. */
+  :root { --marine: #3a3a3a; --bleu: #e30513; --bleu-fonce: #c00410; --gris: #515151; --ligne: #d9d9d9; --fond: #f4f6f8;
+          --rouge: #e30513; --rouge-f: #fdeceb; --orange: #8a5a00; --orange-f: #fff4de; --vert: #357a55; --vert-f: #e7f2ec; --faire: #a86a00; --na: #515151; --or: #ffc103; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; font-family: "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; color: var(--marine); background: var(--fond); font-size: 15px; line-height: 1.45; }
-  header { background: var(--marine); color: #fff; padding: 18px 28px 0; }
+  header { background: var(--rouge); color: #fff; padding: 18px 28px 0; border-top: 6px solid var(--or); }
+  h1, h2, h3 { font-family: "Overpass", "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; }
   header h1 { margin: 0; font-size: 22px; font-weight: 700; }
   header p { margin: 2px 0 12px; opacity: .8; font-size: 14px; }
   nav { display: flex; gap: 4px; }
@@ -524,7 +527,7 @@ const COULEURS = {
   .barre { height: 10px; background: #e4e9ee; border-radius: 5px; overflow: hidden; margin: 12px 0 4px; }
   .barre div { height: 100%; background: var(--vert); }
   .niveau h2 { display: flex; align-items: center; gap: 10px; }
-  .niveau h2 .num { background: var(--marine); color: #fff; border-radius: 50%; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+  .niveau h2 .num { background: var(--rouge); color: #fff; border-radius: 50%; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
   .niveau .aide { color: var(--gris); margin: -4px 0 8px; }
   .a-traiter { list-style: none; margin: 0; padding: 0; }
   .a-traiter li { padding: 10px 0; border-top: 1px solid #eef1f4; }
