@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liste de vérification : changement de session</title>
+
+<script id="zone">
+// ╔══════════════════════════════════════════════════════════════════════════════════╗
+// ║  ✏️  ZONE À MODIFIER : DÉBUT                                                       ║
+// ║                                                                                  ║
+// ║  Tout le texte de l'outil est ici, en 6 parties numérotées.                      ║
+// ║  Pour trouver un texte : Ctrl+F (Cmd+F sur Mac), puis tapez quelques mots.       ║
+// ║                                                                                  ║
+// ║  Règles simples :                                                                ║
+// ║   - Modifiez seulement le texte ENTRE les guillemets "comme ceci".               ║
+// ║   - Gardez les guillemets, les deux-points et la virgule en fin de ligne.        ║
+// ║   - Dans un texte, n'utilisez pas de guillemets droits " : utilisez « ».          ║
+// ║   - Ne modifiez jamais les lignes  id: "..."  (elles servent à l'enregistrement). ║
+// ║   - Si la page devient blanche : une virgule ou un guillemet manque.             ║
+// ╚══════════════════════════════════════════════════════════════════════════════════╝
+
+
+// ─────────────────────────────────────────────────────────────
+// ✏️ 1. TEXTES DE L'INTERFACE (titres, boutons, messages)
+// ─────────────────────────────────────────────────────────────
+const TEXTES = {
+  titre:            "Liste de vérification : changement de session",
+  sousTitre:        "Faculté des sciences de l'administration · Université Laval",
+
+  ongletVerifier:   "1. Vérifier mon site",
+  ongletBilan:      "2. Mon bilan",
+  ongletFavori:     "Ajouter à mes favoris",
+
+  coursTitre:       "Mon cours",
+  coursSigle:       "Sigle du cours (ex. MNG-1000)",
+  coursSession:     "Session",
+  reprendre:        "Ouvrir un bilan enregistré (fichier)",
+  effacer:          "Effacer et commencer un autre cours",
+  confirmerEffacer: "Effacer toutes les réponses de ce cours ? Pensez à enregistrer votre bilan avant, si vous voulez le garder.",
+  sauvegardeAuto:   "Vos réponses sont gardées automatiquement dans ce navigateur, sur cet ordinateur.",
+
+  questionsTitre:   "Ce cours comporte-t-il…",
+  oui:              "Oui",
+  non:              "Non",
+
+  consigne:         "Pour chaque point, vérifiez votre site Brio, puis choisissez une réponse. Votre bilan se met à jour à mesure. Pour effacer une réponse, cliquez de nouveau dessus.",
+
+  // Les 3 réponses possibles pour chaque point (recliquer sur une réponse choisie l'efface)
+  choixFait:        "Fait",
+  choixFaire:       "À faire",
+  choixNA:          "Ne s'applique pas",
+  nonVerifie:       "Pas encore vérifié",
+
+  bilanTitre:       "Mon bilan",
+  bilanDu:          "Bilan du",
+  progression:      "réglés",
+  joursAvant:       "jours avant le début de la session",
+  sessionCommencee: "La session est commencée.",
+  pourquoi:         "Pourquoi :",
+  commentFaire:     "Comment faire",
+  pret:             "Prêt pour le début de la session",
+  aRegler:          "point(s) à régler avant le début de la session",
+  toutPret:         "Tout est prêt pour cette étape.",
+  dejaFaits:        "Points réglés",
+  nonApplicables:   "Ne s'appliquent pas à ce cours :",
+
+  imprimer:         "Imprimer ou enregistrer en PDF",
+  enregistrer:      "Enregistrer mon bilan",
+  aideEnregistrer:  "Pour garder votre bilan ailleurs ou l'envoyer à votre CPU, enregistrez-le dans un fichier.",
+  fichierInvalide:  "Ce fichier n'est pas un bilan de cet outil.",
+
+  piedDePage:       "Une question ? Écrivez à votre conseillère ou conseiller en pédagogie universitaire (CPU).",
+
+  // Date de la version : à changer à chaque mise à jour, pour que les profs sachent si leur favori est à jour
+  version:          "3 décembre 2026",
+
+  // Onglet « Ajouter à mes favoris »
+  favoriTitre:      "Ajouter l'outil à mes favoris",
+  favoriConsigne:   "Glissez ce bouton dans votre barre de favoris. Ensuite, un clic sur ce favori ouvre l'outil dans un nouvel onglet, depuis n'importe quel site (Brio, par exemple).",
+  favoriNom:        "📋 Liste de vérification",
+  favoriBarre:      "Barre de favoris masquée ? Ctrl + Maj + B (Mac : Cmd + Maj + B) pour l'afficher.",
+  favoriClic:       "Ne cliquez pas sur ce bouton : glissez-le vers votre barre de favoris.",
+  favoriMaj:        "Version de l'outil :",
+  favoriMajAide:    "Après une mise à jour de l'outil, supprimez l'ancien favori, puis glissez de nouveau ce bouton.",
+  favoriReponses:   "Vos réponses sont gardées si vous ouvrez toujours le favori depuis le même site. Pour les transférer ailleurs, utilisez « Enregistrer mon bilan ».",
+  favoriOnglet:     "Gardez ouvert l'onglet d'où vous avez lancé le favori (Brio, par exemple) : s'il est fermé ou rechargé, l'outil ne répond plus. Cliquez alors de nouveau sur le favori : vos réponses sont gardées.",
+  fenetreBloquee:   "Le navigateur a bloqué l'ouverture de l'outil. Autorisez les fenêtres surgissantes pour ce site, puis cliquez de nouveau sur le favori.",
+};
+
+
+// ─────────────────────────────────────────────────────────────
+// ✏️ 2. CALENDRIERS DES SESSIONS
+//    Pour ajouter une session : copiez un bloc { ... }, collez-le dessous, changez les dates.
+//    Dates au format AAAA-MM-JJ.
+// ─────────────────────────────────────────────────────────────
+const SESSIONS = [
+  {
+    id:     "H27",
+    nom:    "Hiver 2027",
+    debut:  "2027-01-11",
+    fin:    "2027-04-23",
+  },
+  {
+    id:     "E27",
+    nom:    "Été 2027",
+    debut:  "2027-05-03",
+    fin:    "2027-08-13",
+  },
+  {
+    id:     "A27",
+    nom:    "Automne 2027",
+    debut:  "2027-08-30",
+    fin:    "2027-12-10",
+  },
+];
+
+
+// ─────────────────────────────────────────────────────────────
+// ✏️ 3. QUESTIONS DE DÉPART
+//    Un « Non » masque les points de la partie 5 dont la ligne  siCours:  porte le même id.
+// ─────────────────────────────────────────────────────────────
+const QUESTIONS = [
+  {
+    id:    "travail-equipe",
+    texte: "des travaux en équipe ?",
+  },
+  {
+    id:    "pairs",
+    texte: "des autoévaluations ou des évaluations par les personnes étudiantes ?",
+  },
+  {
+    id:    "questionnaires",
+    texte: "des questionnaires ?",
+  },
+];
+
+
+// ─────────────────────────────────────────────────────────────
+// ✏️ 4. NIVEAUX DE PRIORITÉ (titres et explications du bilan)
+//    Chaque point de la liste (partie 5) a un niveau : 1, 2 ou 3.
+// ─────────────────────────────────────────────────────────────
+const PRIORITES = [
+  {
+    niveau: 1,
+    titre:  "Avant le début de la session",
+    aide:   "Ce que les étudiants voient dès le premier jour et les règles officielles du cours.",
+  },
+  {
+    niveau: 2,
+    titre:  "Avant la première évaluation concernée",
+    aide:   "Les réglages des évaluations : à terminer avant que les étudiants en aient besoin.",
+  },
+  {
+    niveau: 3,
+    titre:  "Avant l'ouverture de chaque module",
+    aide:   "La révision des contenus, module par module.",
+  },
+];
+
+
+// ─────────────────────────────────────────────────────────────
+// ✏️ 5. LISTE DE VÉRIFICATION
+//    Un bloc { ... } par point, dans l'ordre d'affichage.
+//    categorie et sousCategorie : regroupent les points (sousCategorie peut être vide "").
+//    texte    : le point à vérifier.
+//    niveau   : 1, 2 ou 3 (voir la partie 4).
+//    pourquoi : l'effet sur les étudiants, affiché dans le bilan.
+//    siCours  : facultatif, l'id d'une question de départ (partie 3) ; sinon "".
+//    lienAide : facultatif, l'adresse complète d'une page du Centre d'aide Brio ; sinon "".
+// ─────────────────────────────────────────────────────────────
+const LISTE = [
+
+  // ===== Planification de la session =====
+  {
+    id:            "calendrier",
+    categorie:     "Planification de la session",
+    sousCategorie: "",
+    texte:         "Le calendrier des activités et des évaluations est adapté à la session (jours fériés, semaine de lecture, autres contraintes).",
+    niveau:        1,
+    pourquoi:      "Une activité ou une remise prévue un jour férié ou pendant la semaine de lecture crée de la confusion et des demandes d'accommodement.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "catalogue",
+    categorie:     "Planification de la session",
+    sousCategorie: "",
+    texte:         "Les modalités de la description du catalogue sont respectées : présentiel, à distance synchrone ou asynchrone, dates des séances en présentiel.\n⚠️ Si la modalité du cours a changé depuis la session précédente, vérifiez également la section « Enregistrement et diffusion des activités de formation » des renseignements généraux.",
+    niveau:        1,
+    pourquoi:      "Les étudiants planifient leur participation au cours en fonction de ces modalités. Une information inexacte ou incohérente peut entraîner de la confusion, des plaintes ou des attentes erronées.",
+    siCours:       "",
+    lienAide:      "",
+  },
+
+  // ===== Modules =====
+  {
+    id:            "textes",
+    categorie:     "Modules",
+    sousCategorie: "Contenu",
+    texte:         "Les textes des pages sont relus et adaptés.",
+    niveau:        3,
+    pourquoi:      "Un texte de la session passée (dates, consignes, noms) induit les étudiants en erreur.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "pieces-jointes",
+    categorie:     "Modules",
+    sousCategorie: "Contenu",
+    texte:         "Les pièces jointes sont révisées (fichiers, diapositives, etc.).",
+    niveau:        3,
+    pourquoi:      "Les fichiers sont souvent la première source consultée : une version périmée sème le doute.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "liens-externes",
+    categorie:     "Modules",
+    sousCategorie: "Contenu",
+    texte:         "Les liens externes fonctionnent (fichiers, vidéos, etc.).",
+    niveau:        3,
+    pourquoi:      "Un lien brisé bloque l'accès à une ressource obligatoire.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "dates-acces-modules",
+    categorie:     "Modules",
+    sousCategorie: "Dates et accès",
+    texte:         "Les dates d'accès aux modules sont paramétrées.",
+    niveau:        1,
+    pourquoi:      "Un module fermé par erreur bloque les étudiants ; un module ouvert trop tôt dévoile la suite.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "dates-affichees-modules",
+    categorie:     "Modules",
+    sousCategorie: "Dates et accès",
+    texte:         "Les dates affichées des modules sont paramétrées.",
+    niveau:        1,
+    pourquoi:      "Les dates affichées guident l'organisation du travail des étudiants.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "fichiers-restreints",
+    categorie:     "Modules",
+    sousCategorie: "Dates et accès",
+    texte:         "Les fichiers à accès restreint (solutionnaires, par exemple) ne sont pas disponibles avant la période prévue.",
+    niveau:        1,
+    pourquoi:      "Un solutionnaire disponible trop tôt compromet l'évaluation.",
+    siCours:       "",
+    lienAide:      "",
+  },
+
+  // ===== Évaluations =====
+  {
+    id:            "bareme",
+    categorie:     "Évaluations",
+    sousCategorie: "Règles générales",
+    texte:         "Le barème de conversion est ajouté ou révisé.",
+    niveau:        1,
+    pourquoi:      "Sans le bon barème, les cotes finales seront fausses.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "ia",
+    categorie:     "Évaluations",
+    sousCategorie: "Règles générales",
+    texte:         "La section sur l'utilisation de l'IA est ajoutée ou révisée pour chaque évaluation.",
+    niveau:        1,
+    pourquoi:      "Les étudiants doivent savoir, avant de commencer, ce qui est permis ou non avec l'IA.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "politique-25",
+    categorie:     "Évaluations",
+    sousCategorie: "Règles générales",
+    texte:         "La politique de publication de 25 % des notes avant la date d'abandon est appliquée.",
+    niveau:        1,
+    pourquoi:      "Les étudiants doivent connaître une part de leurs résultats avant la date d'abandon pour décider en connaissance de cause.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "regles-departement",
+    categorie:     "Évaluations",
+    sousCategorie: "Règles générales",
+    texte:         "Les règles particulières du département sont respectées.",
+    niveau:        1,
+    pourquoi:      "Ces règles s'appliquent à tous les cours du département : les corriger après le début de la session est difficile.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "dates-remise",
+    categorie:     "Évaluations",
+    sousCategorie: "Dates",
+    texte:         "Les dates de remise des évaluations sont paramétrées.",
+    niveau:        1,
+    pourquoi:      "Les dates de remise sont un engagement envers les étudiants : elles doivent concorder avec le plan de cours.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "adaptations",
+    categorie:     "Évaluations",
+    sousCategorie: "Dates",
+    texte:         "Les évaluations sont adaptées à la session : décalage dû à la semaine de lecture, matière couverte par l'examen intra, etc.",
+    niveau:        1,
+    pourquoi:      "Le calendrier change d'une session à l'autre : la matière couverte et les échéances doivent suivre.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "boite-depot",
+    categorie:     "Évaluations",
+    sousCategorie: "Remise et correction",
+    texte:         "Les éléments de boîte de dépôt sont ajoutés ou révisés pour les évaluations avec des fichiers à remettre.",
+    niveau:        2,
+    pourquoi:      "Sans élément de boîte de dépôt, les étudiants ne peuvent pas remettre leur travail.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "grilles",
+    categorie:     "Évaluations",
+    sousCategorie: "Remise et correction",
+    texte:         "Les grilles Brio (ou OGEL) sont ajoutées.",
+    niveau:        2,
+    pourquoi:      "La grille annonce les attentes et rend la correction transparente.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "equipes",
+    categorie:     "Évaluations",
+    sousCategorie: "Travail en équipe",
+    texte:         "Les équipes sont paramétrées pour les travaux en équipe : nombre maximal de membres selon la règle du département, pondération des travaux en équipe.",
+    niveau:        2,
+    pourquoi:      "Des équipes mal paramétrées bloquent la remise ou faussent les notes.",
+    siCours:       "travail-equipe",
+    lienAide:      "",
+  },
+  {
+    id:            "attentes-equipe",
+    categorie:     "Évaluations",
+    sousCategorie: "Travail en équipe",
+    texte:         "Les attentes relatives aux travaux d'équipe sont communiquées aux étudiants, notamment en ce qui concerne le contrat d'équipe et la gestion des conflits.",
+    niveau:        2,
+    pourquoi:      "Un contrat d'équipe aide les étudiants à clarifier leurs attentes, leurs règles de fonctionnement, leurs modes de communication et la façon de gérer les conflits dès le début des travaux.",
+    siCours:       "travail-equipe",
+    lienAide:      "",
+  },
+  {
+    id:            "entre-membres",
+    categorie:     "Évaluations",
+    sousCategorie: "Travail en équipe",
+    texte:         "L'évaluation entre membres d'une équipe est configurée : grille et dates d'accès. Elle est soit une méthode d'une évaluation, avec son poids (%), soit une évaluation distincte, avec sa pondération.",
+    niveau:        2,
+    pourquoi:      "Sans configuration ni dates, l'évaluation ne s'ouvre pas ou reste ouverte trop longtemps, et la note de l'équipe ou de l'évaluation distincte est faussée.",
+    siCours:       "travail-equipe",
+    lienAide:      "",
+  },
+  {
+    id:            "autoevaluation",
+    categorie:     "Évaluations",
+    sousCategorie: "Autoévaluation et évaluation par les personnes étudiantes",
+    texte:         "L'autoévaluation est configurée : grille et dates d'accès. Elle est soit une méthode d'une évaluation, avec son poids (%), soit une évaluation distincte, avec sa pondération.",
+    niveau:        2,
+    pourquoi:      "Sans configuration ni dates, l'autoévaluation ne s'ouvre pas ou reste ouverte trop longtemps, et la note qui en dépend est faussée.",
+    siCours:       "pairs",
+    lienAide:      "",
+  },
+  {
+    id:            "evaluation-etudiants",
+    categorie:     "Évaluations",
+    sousCategorie: "Autoévaluation et évaluation par les personnes étudiantes",
+    texte:         "L'évaluation par les personnes étudiantes est configurée : grille et dates d'accès. Elle est soit une méthode d'une évaluation, avec son poids (%), soit une évaluation distincte, avec sa pondération.",
+    niveau:        2,
+    pourquoi:      "Sans configuration ni dates, les personnes étudiantes ne peuvent pas s'évaluer au bon moment, et la note qui en dépend est faussée.",
+    siCours:       "pairs",
+    lienAide:      "",
+  },
+  {
+    id:            "questionnaires",
+    categorie:     "Évaluations",
+    sousCategorie: "Questionnaires",
+    texte:         "Les questionnaires sont configurés (mode de publication des résultats : tout ou rien).",
+    niveau:        2,
+    pourquoi:      "Un mauvais mode de publication peut dévoiler les résultats trop tôt.",
+    siCours:       "questionnaires",
+    lienAide:      "",
+  },
+  {
+    id:            "regroupement",
+    categorie:     "Évaluations",
+    sousCategorie: "Questionnaires",
+    texte:         "Le regroupement de questionnaires est remplacé par une solution de rechange réfléchie.",
+    niveau:        1,
+    pourquoi:      "Brio ne regroupe pas les questionnaires : sans solution prévue, le calcul de la note pose problème.",
+    siCours:       "questionnaires",
+    lienAide:      "",
+  },
+  {
+    id:            "solutionnaires-questionnaires",
+    categorie:     "Évaluations",
+    sousCategorie: "Questionnaires",
+    texte:         "Les dates d'accès aux solutionnaires des questionnaires sont paramétrées.",
+    niveau:        2,
+    pourquoi:      "Un corrigé ouvert trop tôt permet de copier les réponses.",
+    siCours:       "questionnaires",
+    lienAide:      "",
+  },
+
+  // ===== Communication =====
+  {
+    id:            "outils-communication",
+    categorie:     "Communication",
+    sousCategorie: "",
+    texte:         "Les outils de communication sont en place : Teams, Zoom, forum.",
+    niveau:        1,
+    pourquoi:      "Les étudiants doivent savoir dès le premier jour où et comment joindre l'équipe enseignante.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "politique-communication",
+    categorie:     "Communication",
+    sousCategorie: "",
+    texte:         "La politique de communication est clairement définie dans les renseignements généraux (outils utilisés, délais de réponse).",
+    niveau:        1,
+    pourquoi:      "Des règles claires évitent les messages en double et les attentes irréalistes.",
+    siCours:       "",
+    lienAide:      "",
+  },
+  {
+    id:            "forum",
+    categorie:     "Communication",
+    sousCategorie: "",
+    texte:         "Les regroupements et les canaux de base sont en place dans le forum.",
+    niveau:        1,
+    pourquoi:      "Des canaux en place dès le départ orientent les questions au bon endroit.",
+    siCours:       "",
+    lienAide:      "",
+  },
+
+];
+
+
+// ─────────────────────────────────────────────────────────────
+// ✏️ 6. COULEURS
+//    Codes de couleur au format #RRGGBB (un outil comme « color picker » sur Google les donne).
+//    Les 3 premières reprennent Brio.
+// ─────────────────────────────────────────────────────────────
+const COULEURS = {
+  marine:           "#0f263e",   // bandeau du haut, titres et texte (Brio)
+  bouton:           "#0e67d6",   // boutons et liens (Brio)
+  boutonSurvol:     "#0b54ae",   // bouton sous la souris (Brio)
+  fondPage:         "#f4f6f8",   // fond gris pâle derrière les cartes
+  bordures:         "#d0d8e1",   // contours des cartes et des champs
+  texteSecondaire:  "#5b6875",   // petits textes gris
+  alerte:           "#bb000c",   // pastille de l'onglet Mon bilan et statut « à régler » (rouge)
+  aFaire:           "#c98400",   // réponse « À faire » (orange)
+  fait:             "#1a7f37",   // réponse « Fait » et barres de progression (vert)
+  neSAppliquePas:   "#5b6875",   // réponse « Ne s'applique pas » (gris)
+};
+
+
+// ╔══════════════════════════════════════════════════════════════════════════════════╗
+// ║  ✏️  ZONE À MODIFIER : FIN                                                         ║
+// ║  Ne modifiez rien sous cette ligne.                                              ║
+// ╚══════════════════════════════════════════════════════════════════════════════════╝
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  :root { --marine: #0f263e; --bleu: #0e67d6; --bleu-fonce: #0b54ae; --gris: #5b6875; --ligne: #d0d8e1; --fond: #f4f6f8;
+          --rouge: #bb000c; --rouge-f: #fdeceb; --orange: #8a5a00; --orange-f: #fff4de; --vert: #1a7f37; --vert-f: #e6f4ea; --faire: #c98400; --na: #5b6875; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; color: var(--marine); background: var(--fond); font-size: 15px; line-height: 1.45; }
+  header { background: var(--marine); color: #fff; padding: 18px 28px 0; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 700; }
+  header p { margin: 2px 0 12px; opacity: .8; font-size: 14px; }
+  nav { display: flex; gap: 4px; }
+  nav button { background: transparent; color: #fff; border: 0; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px 6px 0 0; opacity: .75; }
+  nav button[aria-selected="true"] { background: var(--fond); color: var(--marine); opacity: 1; }
+  nav .onglet-droite { margin-left: auto; font-weight: 400; }
+  .bouton.favori { font-size: 16px; padding: 10px 22px; cursor: grab; }
+  nav .pastille { display: inline-block; min-width: 22px; padding: 0 7px; margin-left: 6px; border-radius: 11px; background: var(--rouge); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+  main { max-width: 980px; margin: 0 auto; padding: 22px 28px 40px; }
+  .carte { background: #fff; border: 1px solid var(--ligne); border-radius: 8px; padding: 18px 22px; margin-bottom: 18px; }
+  h2 { font-size: 19px; margin: 0 0 10px; }
+  h3 { font-size: 16px; margin: 18px 0 6px; color: var(--gris); text-transform: uppercase; letter-spacing: .03em; }
+  label.champ { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 14px; }
+  input[type=text], select { width: 100%; padding: 8px 10px; border: 1px solid var(--ligne); border-radius: 4px; font: inherit; color: var(--marine); }
+  .rangee { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .bouton { display: inline-block; background: var(--bleu); color: #fff; border: 0; border-radius: 4px; padding: 9px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .bouton:hover { background: var(--bleu-fonce); }
+  .bouton.secondaire { background: #fff; color: var(--bleu); border: 1px solid var(--bleu); }
+  .lien-fichier { color: var(--bleu); cursor: pointer; text-decoration: underline; font-size: 14px; }
+  .consigne { color: var(--gris); margin: 0 0 6px; }
+  .texte-point { white-space: pre-line; }
+  .item { display: grid; grid-template-columns: 1fr auto; gap: 8px 18px; align-items: center; padding: 10px 0; border-top: 1px solid #eef1f4; }
+  .choix { display: flex; border: 1px solid var(--ligne); border-radius: 4px; overflow: hidden; }
+  .choix input { position: absolute; opacity: 0; pointer-events: none; }
+  .choix label { padding: 6px 10px; font-size: 13px; cursor: pointer; border-left: 1px solid var(--ligne); white-space: nowrap; }
+  .choix label:first-of-type { border-left: 0; }
+  .choix input:focus-visible + label { outline: 2px solid var(--bleu); outline-offset: -2px; }
+  .choix input[value=fait]:checked + label { background: var(--vert); color: #fff; }
+  .choix input[value=faire]:checked + label { background: var(--faire); color: #fff; }
+  .choix input[value=na]:checked + label { background: var(--na); color: #fff; }
+  .choix input[value=oui]:checked + label { background: var(--bleu); color: #fff; }
+  .choix input[value=non]:checked + label { background: var(--na); color: #fff; }
+  .entete-bilan { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+  .compte { text-align: right; }
+  .compte strong { font-size: 30px; display: block; line-height: 1; }
+  .barre { height: 10px; background: #e4e9ee; border-radius: 5px; overflow: hidden; margin: 12px 0 4px; }
+  .barre div { height: 100%; background: var(--vert); }
+  .niveau h2 { display: flex; align-items: center; gap: 10px; }
+  .niveau h2 .num { background: var(--marine); color: #fff; border-radius: 50%; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+  .niveau .aide { color: var(--gris); margin: -4px 0 8px; }
+  .a-traiter { list-style: none; margin: 0; padding: 0; }
+  .a-traiter li { padding: 10px 0; border-top: 1px solid #eef1f4; }
+  .etiquette { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 10px; margin-right: 6px; vertical-align: 1px; }
+  .e-faire { color: var(--orange); background: var(--orange-f); }
+  .e-nonverifie { color: var(--gris); background: #eef1f4; }
+  .ou { color: var(--gris); font-size: 13px; }
+  .pq { margin: 3px 0 0; font-size: 14px; color: #2c3e50; }
+  .pq b { font-weight: 600; }
+  .petit-bouton { font-size: 13px; padding: 4px 10px; margin-top: 6px; }
+  .pret { color: var(--vert); font-weight: 600; margin: 4px 0; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--gris); }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .note { color: var(--gris); font-size: 13px; }
+  footer { text-align: center; color: var(--gris); font-size: 13px; padding: 0 0 30px; }
+  #erreur { display: none; background: var(--rouge-f); color: var(--rouge); padding: 14px 20px; font-weight: 600; }
+  fieldset { border: 0; padding: 0; margin: 14px 0 0; }
+  legend { font-weight: 600; font-size: 14px; padding: 0; margin-bottom: 4px; }
+  .question { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; border-top: 1px solid #eef1f4; }
+  .actions-cours { display: flex; gap: 22px; margin-top: 14px; flex-wrap: wrap; }
+  button.lien-fichier { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; }
+  .statut { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; margin: 14px 0 10px; padding: 10px 14px; border-radius: 6px; }
+  .statut.pret { color: var(--vert); background: var(--vert-f); }
+  .statut.pas-pret { color: var(--rouge); background: var(--rouge-f); }
+  .niveaux { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .niveaux .barre { margin: 4px 0 2px; }
+  .niveaux .libelle { font-size: 13px; font-weight: 600; }
+  .lien-aide { font-size: 14px; color: var(--bleu); }
+  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } .rangee, .niveaux { grid-template-columns: 1fr; } }
+  @media print {
+    header, #page-verifier, #page-favori, .actions, footer, .petit-bouton { display: none !important; }
+    #page-bilan { display: block !important; }
+    body { background: #fff; font-size: 12.5px; } main { padding: 0; max-width: none; }
+    .carte { border: 0; padding: 0 0 8px; margin-bottom: 8px; break-inside: avoid-page; }
+    .a-traiter li { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div id="erreur">La page ne peut pas s'afficher : une erreur s'est glissée dans la zone à modifier (souvent une virgule ou un guillemet manquant).</div>
+<header>
+  <h1 id="t-titre"></h1>
+  <p id="t-soustitre"></p>
+  <nav role="tablist">
+    <button role="tab" id="onglet-verifier" aria-selected="true"></button>
+    <button role="tab" id="onglet-bilan" aria-selected="false"></button>
+    <button role="tab" id="onglet-favori" aria-selected="false" class="onglet-droite"></button>
+  </nav>
+</header>
+<main>
+  <section id="page-verifier">
+    <div class="carte">
+      <h2 id="t-cours"></h2>
+      <div class="rangee">
+        <div><label class="champ" for="sigle" id="t-sigle"></label><input type="text" id="sigle" autocomplete="off"></div>
+        <div><label class="champ" for="session" id="t-session"></label><select id="session"></select></div>
+      </div>
+      <fieldset id="questions"><legend id="t-questions"></legend><div id="liste-questions"></div></fieldset>
+      <div class="actions-cours">
+        <label class="lien-fichier" for="fichier" id="t-reprendre"></label><input type="file" id="fichier" accept=".json,application/json" hidden>
+        <button type="button" class="lien-fichier" id="effacer"></button>
+      </div>
+      <p class="note" id="t-auto"></p>
+    </div>
+    <div class="carte">
+      <p class="consigne" id="t-consigne"></p>
+      <div id="liste"></div>
+    </div>
+  </section>
+
+  <section id="page-favori" hidden>
+    <div class="carte">
+      <h2 id="t-favori-titre"></h2>
+      <p class="consigne" id="t-favori-consigne"></p>
+      <p><a class="bouton favori" id="favori" href="#" draggable="true"></a></p>
+      <p class="note" id="t-favori-clic" hidden></p>
+      <p class="note" id="t-favori-barre"></p>
+      <p class="note"><b id="t-favori-maj"></b> <span id="t-version"></span>. <span id="t-favori-maj-aide"></span></p>
+      <p class="note" id="t-favori-reponses"></p>
+      <p class="note" id="t-favori-onglet"></p>
+    </div>
+  </section>
+
+  <section id="page-bilan" hidden>
+    <div id="bilan"></div>
+    <div class="actions">
+      <button class="bouton" id="imprimer"></button>
+      <button class="bouton secondaire" id="enregistrer"></button>
+      <span class="note" id="t-aide-enregistrer"></span>
+    </div>
+  </section>
+</main>
+<footer id="t-pied"></footer>
+
+<script>
+  // Si la zone à modifier contient une erreur, on l'indique au lieu d'une page blanche.
+  if (typeof TEXTES === "undefined" || typeof LISTE === "undefined" || typeof SESSIONS === "undefined" || typeof PRIORITES === "undefined" || typeof QUESTIONS === "undefined") document.getElementById("erreur").style.display = "block";
+</script>
+<script id="principal">
+(function () {
+  "use strict";
+  // Source de l'outil, prise avant que le script ne remplisse la page : le favori est fabriqué à partir d'elle,
+  // il reprend donc toujours la version à jour du fichier (textes, points, couleurs).
+  // La page est séparée de son code : certains sites (dont Brio) interdisent le code écrit dans une page ouverte
+  // depuis eux. Le favori écrit donc la page sans code, puis fait lui-même fonctionner l'outil.
+  const SOURCE = (typeof __SOURCE_OUTIL !== "undefined" && __SOURCE_OUTIL) || (() => {
+    const copie = document.documentElement.cloneNode(true);
+    copie.querySelectorAll("script").forEach(n => n.remove());
+    return { page: "<!DOCTYPE html>\n" + copie.outerHTML, zone: document.getElementById("zone").textContent, code: document.getElementById("principal").textContent };
+  })();
+  document.querySelectorAll('link[href*="fonts.googleapis"][media="print"]').forEach(l => { l.media = "all"; });
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const CHOIX = [["fait", TEXTES.choixFait], ["faire", TEXTES.choixFaire], ["na", TEXTES.choixNA]];
+  const CLE = "liste-verification-session";   // sauvegarde automatique dans ce navigateur
+  const reponses = {}, profil = {};            // profil : réponses Oui/Non aux questions de départ
+
+  // Couleurs de la partie 6
+  if (typeof COULEURS === "object") {
+    const VAR = { marine: "--marine", bouton: "--bleu", boutonSurvol: "--bleu-fonce", fondPage: "--fond", bordures: "--ligne", texteSecondaire: "--gris",
+                  alerte: "--rouge", aFaire: "--faire", fait: "--vert", neSAppliquePas: "--na" };
+    for (const [nom, v] of Object.entries(VAR)) if (/^#[0-9a-f]{3,8}$/i.test(COULEURS[nom] || "")) document.documentElement.style.setProperty(v, COULEURS[nom]);
+  }
+
+  // Textes de l'interface
+  const t = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
+  document.title = TEXTES.titre;
+  t("t-titre", TEXTES.titre); t("t-soustitre", TEXTES.sousTitre); t("t-cours", TEXTES.coursTitre);
+  t("t-sigle", TEXTES.coursSigle); t("t-session", TEXTES.coursSession); t("t-questions", TEXTES.questionsTitre);
+  t("t-reprendre", TEXTES.reprendre); t("effacer", TEXTES.effacer); t("t-auto", TEXTES.sauvegardeAuto);
+  t("t-consigne", TEXTES.consigne); t("imprimer", TEXTES.imprimer);
+  t("enregistrer", TEXTES.enregistrer); t("t-aide-enregistrer", TEXTES.aideEnregistrer); t("t-pied", TEXTES.piedDePage + " " + TEXTES.favoriMaj + " " + TEXTES.version + ".");
+  t("t-favori-titre", TEXTES.favoriTitre); t("t-favori-consigne", TEXTES.favoriConsigne); t("favori", TEXTES.favoriNom);
+  t("t-favori-clic", TEXTES.favoriClic); t("t-favori-barre", TEXTES.favoriBarre); t("t-favori-maj", TEXTES.favoriMaj);
+  t("t-version", TEXTES.version); t("t-favori-maj-aide", TEXTES.favoriMajAide); t("t-favori-reponses", TEXTES.favoriReponses); t("t-favori-onglet", TEXTES.favoriOnglet);
+  // Le favori ouvre un nouvel onglet et y écrit la page complète
+  const codeFavori = "(function(){var S=" + JSON.stringify(SOURCE) + ";var w=window.open('','_blank');if(!w){alert(" + JSON.stringify(TEXTES.fenetreBloquee) +
+    ");return;}w.document.open();w.document.write(S.page);w.document.close();" +
+    "(function(document,window,localStorage,alert,confirm,__SOURCE_OUTIL){\n" + SOURCE.zone + "\n" + SOURCE.code +
+    "\n})(w.document,w,(function(){try{return w.localStorage;}catch(e){return null;}})(),function(m){w.alert(m);},function(m){return w.confirm(m);},S);})();";
+  $("#favori").href = "javascript:" + encodeURIComponent(codeFavori);
+  $("#favori").addEventListener("click", e => { e.preventDefault(); $("#t-favori-clic").hidden = false; });
+  $("#session").innerHTML = SESSIONS.map(s => `<option value="${esc(s.id)}">${esc(s.nom)}</option>`).join("");
+  const sessionChoisie = () => SESSIONS.find(s => s.id === $("#session").value) || SESSIONS[0];
+
+  // Questions de départ
+  $("#liste-questions").innerHTML = QUESTIONS.map(q => `
+    <div class="question"><span>${esc(q.texte)}</span>
+      <div class="choix" role="radiogroup" aria-label="${esc(TEXTES.questionsTitre + " " + q.texte)}">
+        <input type="radio" name="q-${esc(q.id)}" id="q-${esc(q.id)}-oui" value="oui"><label for="q-${esc(q.id)}-oui">${esc(TEXTES.oui)}</label>
+        <input type="radio" name="q-${esc(q.id)}" id="q-${esc(q.id)}-non" value="non"><label for="q-${esc(q.id)}-non">${esc(TEXTES.non)}</label>
+      </div></div>`).join("");
+  const masque = it => it.siCours && profil[it.siCours] === "non";
+
+  // Liste de vérification, regroupée par catégorie et sous-catégorie
+  function grouper(items) {
+    const cats = [];
+    for (const it of items) {
+      let c = cats.find(x => x.nom === it.categorie); if (!c) cats.push(c = { nom: it.categorie, sous: [] });
+      let s = c.sous.find(x => x.nom === it.sousCategorie); if (!s) c.sous.push(s = { nom: it.sousCategorie, items: [] });
+      s.items.push(it);
+    }
+    return cats;
+  }
+  $("#liste").innerHTML = grouper(LISTE).map(c => `<div class="groupe"><h2 style="margin-top:22px">${esc(c.nom)}</h2>` + c.sous.map(s =>
+    `<div class="groupe">${s.nom ? `<h3>${esc(s.nom)}</h3>` : ""}` + s.items.map(it => `
+      <div class="item" data-id="${esc(it.id)}">
+        <div class="texte-point">${esc(it.texte)}</div>
+        <div class="choix" role="radiogroup" aria-label="${esc(it.texte)}">
+          ${CHOIX.map(([v, l]) => `<input type="radio" name="${esc(it.id)}" id="${esc(it.id)}-${v}" value="${v}"><label for="${esc(it.id)}-${v}">${esc(l)}</label>`).join("")}
+        </div>
+      </div>`).join("") + `</div>`).join("") + `</div>`).join("");
+
+  function appliquerProfil() {   // masque les points et les titres sans point visible
+    document.querySelectorAll("#liste .item").forEach(e => e.hidden = masque(LISTE.find(it => it.id === e.dataset.id)));
+    document.querySelectorAll("#liste .groupe").forEach(g => g.hidden = !g.querySelector(".item:not([hidden])"));
+  }
+
+  // Sauvegarde automatique
+  function etat() { return { outil: "liste-verification-session", version: 2, sigle: $("#sigle").value.trim(), session: $("#session").value, profil, reponses, date: new Date().toISOString().slice(0, 10) }; }
+  function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat())); } catch (e) { /* navigateur sans sauvegarde : on continue sans */ } }
+  function charger(d) {
+    if (!d || d.outil !== "liste-verification-session" || typeof d.reponses !== "object") return false;
+    $("#sigle").value = d.sigle || "";
+    $("#session").value = SESSIONS.some(s => s.id === d.session) ? d.session : (SESSIONS[0] && SESSIONS[0].id);
+    for (const k of Object.keys(reponses)) delete reponses[k];
+    for (const k of Object.keys(profil)) delete profil[k];
+    document.querySelectorAll("input[type=radio]").forEach(r => r.checked = false);
+    // « À corriger » (ancienne version de l'outil) devient « À faire »
+    for (const it of LISTE) { const v = d.reponses[it.id] === "corriger" ? "faire" : d.reponses[it.id]; if (CHOIX.some(([c]) => c === v)) { reponses[it.id] = v; document.getElementById(`${it.id}-${v}`).checked = true; } }
+    for (const q of QUESTIONS) { const v = (d.profil || {})[q.id]; if (v === "oui" || v === "non") { profil[q.id] = v; document.getElementById(`q-${q.id}-${v}`).checked = true; } }
+    appliquerProfil(); majPastille();
+    return true;
+  }
+
+  // Recliquer sur une réponse déjà choisie l'efface : le bouton redevient blanc
+  document.addEventListener("click", e => {
+    const r = e.target;
+    if (r.type !== "radio") return;
+    const quest = r.name.startsWith("q-"), cle = quest ? r.name.slice(2) : r.name;
+    const avant = quest ? profil[cle] : reponses[cle];
+    if (avant !== r.value) return;          // nouveau choix : traité par « change »
+    r.checked = false;
+    if (quest) { delete profil[cle]; appliquerProfil(); } else delete reponses[cle];
+    majPastille(); sauver();
+  });
+
+  document.addEventListener("change", e => {
+    const r = e.target;
+    if (r.type === "radio" && r.name.startsWith("q-")) { profil[r.name.slice(2)] = r.value; appliquerProfil(); }
+    else if (r.type === "radio") reponses[r.name] = r.value;
+    if (r.id !== "fichier") { majPastille(); sauver(); }
+  });
+  $("#sigle").addEventListener("input", sauver);
+  $("#effacer").onclick = () => {
+    if (!confirm(TEXTES.confirmerEffacer)) return;
+    charger({ outil: "liste-verification-session", sigle: "", session: SESSIONS[0] && SESSIONS[0].id, reponses: {}, profil: {} });
+    try { localStorage.removeItem(CLE); } catch (e) {}
+    montrer(false);
+  };
+
+  // Onglets
+  function montrer(page) {   // page : "verifier", "bilan" ou "favori" (true = bilan, false = verifier)
+    if (page === true) page = "bilan"; else if (page === false) page = "verifier";
+    for (const p of ["verifier", "bilan", "favori"]) {
+      $("#page-" + p).hidden = p !== page;
+      $("#onglet-" + p).setAttribute("aria-selected", p === page);
+    }
+    if (page === "bilan") afficherBilan();
+    window.scrollTo(0, 0);
+  }
+  $("#onglet-verifier").onclick = () => montrer("verifier");
+  $("#onglet-bilan").onclick = () => montrer("bilan");
+  $("#onglet-favori").onclick = () => montrer("favori");
+  function majPastille() {
+    const n = LISTE.filter(it => !masque(it) && reponses[it.id] === "faire").length;
+    $("#onglet-verifier").textContent = TEXTES.ongletVerifier;
+    $("#onglet-favori").textContent = "☆ " + TEXTES.ongletFavori;
+    $("#onglet-bilan").innerHTML = esc(TEXTES.ongletBilan) + (n ? `<span class="pastille">${n}</span>` : "");
+  }
+
+  // Bilan
+  const ORDRE = { faire: 0, undefined: 1 };
+  const ETIQ = { faire: ["e-faire", TEXTES.choixFaire], undefined: ["e-nonverifie", TEXTES.nonVerifie] };
+  function jourTexte(d) { return d.toLocaleDateString("fr-CA", { day: "numeric", month: "long", year: "numeric" }); }
+  function afficherBilan() {
+    const sess = sessionChoisie();
+    const sigle = $("#sigle").value.trim();
+    const applicables = LISTE.filter(it => !masque(it) && reponses[it.id] !== "na");
+    let compte = "";
+    if (sess && sess.debut) {
+      const auj = new Date(); auj.setHours(0, 0, 0, 0);
+      const debut = new Date(sess.debut + "T00:00:00");
+      const j = Math.round((debut - auj) / 86400000);
+      compte = j > 0 ? `<strong>${j}</strong>${esc(TEXTES.joursAvant)}<br><span class="note">${esc(jourTexte(debut))}</span>` : esc(TEXTES.sessionCommencee);
+    }
+    const niv1 = applicables.filter(it => it.niveau === PRIORITES[0].niveau && reponses[it.id] !== "fait").length;
+    const statut = niv1 ? `<div class="statut pas-pret">✘ ${niv1} ${esc(TEXTES.aRegler)}</div>` : `<div class="statut pret">✔ ${esc(TEXTES.pret)}</div>`;
+    const barres = PRIORITES.map(p => {
+      const tous = applicables.filter(it => it.niveau === p.niveau), faits = tous.filter(it => reponses[it.id] === "fait").length;
+      const pct = tous.length ? Math.round(100 * faits / tous.length) : 100;
+      return `<div><div class="libelle">${p.niveau}. ${esc(p.titre)}</div><div class="barre"><div style="width:${pct}%"></div></div><div class="note">${faits} / ${tous.length} ${esc(TEXTES.progression)}</div></div>`;
+    }).join("");
+    const aide = it => it.lienAide ? `<div><a class="lien-aide" href="${esc(it.lienAide)}" target="_blank" rel="noopener">${esc(TEXTES.commentFaire)} ↗</a></div>` : "";
+    const chemin = it => [it.categorie, it.sousCategorie].filter(Boolean).join(" › ");
+    let html = `<div class="carte"><div class="entete-bilan"><div>
+        <h2 style="margin-bottom:2px">${esc(TEXTES.bilanTitre)}${sigle ? " : " + esc(sigle) : ""}</h2>
+        <div class="note">${esc(sess ? sess.nom : "")} · ${esc(TEXTES.bilanDu)} ${esc(jourTexte(new Date()))}</div></div>
+        <div class="compte">${compte}</div></div>
+      ${statut}<div class="niveaux">${barres}</div></div>`;
+    for (const p of PRIORITES) {
+      const items = applicables.filter(it => it.niveau === p.niveau && reponses[it.id] !== "fait")
+        .sort((a, b) => ORDRE[reponses[a.id]] - ORDRE[reponses[b.id]]);
+      const faitsNiv = applicables.filter(it => it.niveau === p.niveau && reponses[it.id] === "fait");
+      html += `<div class="carte niveau"><h2><span class="num">${p.niveau}</span>${esc(p.titre)}</h2><p class="aide">${esc(p.aide)}</p>` +
+        (items.length ? `<ul class="a-traiter">${items.map(it => { const [cl, lib] = ETIQ[reponses[it.id]];
+          return `<li><span class="etiquette ${cl}">${esc(lib)}</span>${esc(it.texte).replace(/\n/g, "<br>")}<div class="ou">${esc(chemin(it))}</div>
+            <p class="pq"><b>${esc(TEXTES.pourquoi)}</b> ${esc(it.pourquoi)}</p>${aide(it)}</li>`; }).join("")}</ul>`
+          : `<p class="pret">✔ ${esc(TEXTES.toutPret)}</p>`) +
+        (faitsNiv.length ? `<details><summary>${esc(TEXTES.dejaFaits)} (${faitsNiv.length})</summary><ul>${faitsNiv.map(it => `<li>${esc(it.texte).replace(/\n/g, "<br>")}</li>`).join("")}</ul></details>` : "") +
+        `</div>`;
+    }
+    const na = LISTE.filter(it => masque(it) || reponses[it.id] === "na");
+    if (na.length) html += `<p class="note">${esc(TEXTES.nonApplicables)} ${na.map(it => esc(it.texte.split("\n")[0].replace(/\.$/, ""))).join(" · ")}.</p>`;
+    $("#bilan").innerHTML = html;
+  }
+  window.addEventListener("beforeprint", () => { afficherBilan(); document.querySelectorAll("#bilan details").forEach(d => d.open = true); });
+  $("#imprimer").onclick = () => window.print();
+
+  // Enregistrer dans un fichier et rouvrir (rien n'est envoyé ailleurs)
+  $("#enregistrer").onclick = () => {
+    const d = etat();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: "application/json" }));
+    a.download = `bilan_${(d.sigle || "cours").replace(/[^\w-]+/g, "_")}_${d.session}.json`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $("#fichier").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(txt => {
+      let d; try { d = JSON.parse(txt); } catch (err) { d = null; }
+      if (!charger(d)) { alert(TEXTES.fichierInvalide); return; }
+      sauver(); montrer(true);
+    });
+    e.target.value = "";
+  };
+
+  // Au chargement : on retrouve les réponses gardées dans ce navigateur
+  try { charger(JSON.parse(localStorage.getItem(CLE) || "null")); } catch (e) {}
+  appliquerProfil(); majPastille();
+})();
+</script>
+</body>
+</html>
