@@ -520,13 +520,14 @@ const COULEURS = {
   marine:           "#3a3a3a",   // titres et texte (gris foncé, Cool Gray 11 assombri)
   bouton:           "#e30513",   // boutons et liens (rouge ULaval, PMS 485)
   boutonSurvol:     "#c00410",   // bouton sous la souris (rouge ULaval foncé)
-  fondPage:         "#f4f6f8",   // fond gris pâle derrière les cartes
+  fondPage:         "#e6e6e6",   // fond gris clair derrière les cartes
   bordures:         "#d9d9d9",   // contours des cartes et des champs
   texteSecondaire:  "#515151",   // petits textes gris (Cool Gray 11, ULaval)
   alerte:           "#e30513",   // pastille de l'onglet Mon bilan et statut « à régler » (rouge ULaval)
   aFaire:           "#a86a00",   // réponse « À faire » (orange foncé, lisible sur blanc)
   fait:             "#357a55",   // réponse « Fait » et barres de progression (vert foncé, lisible sur blanc)
   neSAppliquePas:   "#515151",   // réponse « Ne s'applique pas » (gris, Cool Gray 11, ULaval)
+  bande:            "#ffffff",   // bandeau du haut (blanc)
 };
 
 
@@ -541,23 +542,27 @@ const COULEURS = {
 <style>
   /* Identité visuelle de l'Université Laval : rouge #e30513 (PMS 485), or #ffc103 (PMS 116),
      gris #515151 (Cool Gray 11). Titres en Overpass, texte en Source Sans 3. */
-  :root { --marine: #3a3a3a; --bleu: #e30513; --bleu-fonce: #c00410; --gris: #515151; --ligne: #d9d9d9; --fond: #f4f6f8;
-          --rouge: #e30513; --rouge-f: #fdeceb; --orange: #8a5a00; --orange-f: #fff4de; --vert: #357a55; --vert-f: #e7f2ec; --faire: #a86a00; --na: #515151; --or: #ffc103; }
+  :root { --marine: #3a3a3a; --bleu: #e30513; --bleu-fonce: #c00410; --gris: #515151; --ligne: #d9d9d9; --fond: #e6e6e6;
+          --rouge: #e30513; --rouge-f: #fdeceb; --orange: #8a5a00; --orange-f: #fff4de; --vert: #357a55; --vert-f: #e7f2ec; --faire: #a86a00; --na: #515151; --or: #ffc103; --bande: #ffffff; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; font-family: "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; color: var(--marine); background: var(--fond); font-size: 15px; line-height: 1.45; }
-  header { background: var(--rouge); color: #fff; padding: 18px 28px 0; border-top: 6px solid var(--or); }
+  header { background: var(--bande); color: var(--marine); padding: 18px 28px 0; border-top: 6px solid var(--or); position: relative; }
+  header .logo-fsa { position: absolute; top: 16px; right: 28px; height: 46px; }
   h1, h2, h3 { font-family: "Overpass", "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; }
-  header h1 { margin: 0; font-size: 22px; font-weight: 700; }
-  header p { margin: 2px 0 12px; opacity: .8; font-size: 14px; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 700; padding-right: 230px; }
+  header p { margin: 2px 0 12px; color: var(--gris); font-size: 14px; padding-right: 230px; }
   nav { display: flex; gap: 4px; }
-  nav button { background: transparent; color: #fff; border: 0; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px 6px 0 0; opacity: .75; }
-  nav button[aria-selected="true"] { background: var(--fond); color: var(--marine); opacity: 1; }
+  nav button { background: #dddddd; color: var(--gris); border: 0; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px 6px 0 0; }
+  nav button[aria-selected="true"] { background: var(--fond); color: var(--marine); }
   nav .onglet-droite { margin-left: auto; font-weight: 400; }
   .bouton.favori { font-size: 16px; padding: 10px 22px; cursor: grab; }
   nav .pastille { display: inline-block; min-width: 22px; padding: 0 7px; margin-left: 6px; border-radius: 11px; background: var(--rouge); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
   main { max-width: 980px; margin: 0 auto; padding: 22px 28px 40px; }
   .carte { background: #fff; border: 1px solid var(--ligne); border-radius: 8px; padding: 18px 22px; margin-bottom: 18px; }
+  .options { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 22px; border: 1px solid var(--ligne); border-radius: 8px; padding: 12px 18px; margin-bottom: 18px; }
+  .options .actions-cours { margin-top: 0; }
+  .options .note { margin: 0; text-align: center; }
   h2 { font-size: 19px; margin: 0 0 10px; }
   h3 { font-size: 16px; margin: 18px 0 6px; color: var(--gris); text-transform: uppercase; letter-spacing: .03em; }
   label.champ { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 14px; }
@@ -620,9 +625,9 @@ const COULEURS = {
   .niveaux .barre { margin: 4px 0 2px; }
   .niveaux .libelle { font-size: 13px; font-weight: 600; }
   .lien-aide { font-size: 14px; color: var(--bleu); }
-  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } .rangee, .niveaux { grid-template-columns: 1fr; } .echeance { grid-column: 1; justify-self: start; } }
+  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } .rangee, .niveaux { grid-template-columns: 1fr; } .echeance { grid-column: 1; justify-self: start; } header .logo-fsa { height: 32px; top: 12px; } header h1, header p { padding-right: 120px; } }
   @media print {
-    header, #page-verifier, #page-favori, .actions, footer, .petit-bouton { display: none !important; }
+    header, #page-verifier, #page-favori, .actions, footer, .petit-bouton, .options { display: none !important; }
     #page-bilan { display: block !important; }
     body { background: #fff; font-size: 12.5px; } main { padding: 0; max-width: none; }
     .carte { border: 0; padding: 0 0 8px; margin-bottom: 8px; break-inside: avoid-page; }
@@ -633,6 +638,7 @@ const COULEURS = {
 <body>
 <div id="erreur">La page ne peut pas s'afficher : une erreur s'est glissée dans la zone à modifier (souvent une virgule ou un guillemet manquant).</div>
 <header>
+  <img class="logo-fsa" src="https://www.fsa.ulaval.ca/wp-content/themes/baseUL/img/logo-fsa-FR.svg" alt="Faculté des sciences de l'administration · Université Laval">
   <h1 id="t-titre"></h1>
   <p id="t-soustitre"></p>
   <nav role="tablist">
@@ -643,6 +649,13 @@ const COULEURS = {
 </header>
 <main>
   <section id="page-verifier">
+    <div class="options">
+      <div class="actions-cours">
+        <label class="bouton secondaire" for="fichier" id="t-reprendre"></label><input type="file" id="fichier" accept=".json,application/json" hidden>
+        <button type="button" class="bouton secondaire" id="effacer"></button>
+      </div>
+      <p class="note" id="t-auto"></p>
+    </div>
     <div class="carte">
       <h2 id="t-cours"></h2>
       <div class="rangee">
@@ -650,11 +663,6 @@ const COULEURS = {
         <div><label class="champ" for="session" id="t-session"></label><select id="session"></select></div>
       </div>
       <fieldset id="questions"><legend id="t-questions"></legend><div id="liste-questions"></div></fieldset>
-      <div class="actions-cours">
-        <label class="bouton secondaire" for="fichier" id="t-reprendre"></label><input type="file" id="fichier" accept=".json,application/json" hidden>
-        <button type="button" class="bouton secondaire" id="effacer"></button>
-      </div>
-      <p class="note" id="t-auto"></p>
     </div>
     <div class="carte">
       <p class="consigne" id="t-consigne"></p>
@@ -679,11 +687,16 @@ const COULEURS = {
   </section>
 
   <section id="page-bilan" hidden>
+    <div class="options">
+      <div class="actions-cours">
+        <button type="button" class="bouton secondaire" id="imprimer"></button>
+        <button type="button" class="bouton secondaire" id="enregistrer"></button>
+      </div>
+      <p class="note" id="t-aide-enregistrer"></p>
+    </div>
     <div id="bilan"></div>
     <div class="actions">
-      <button class="bouton" id="imprimer"></button>
-      <button class="bouton secondaire" id="enregistrer"></button>
-      <span class="note" id="t-aide-enregistrer"></span>
+      <button type="button" class="bouton" id="imprimer-bas"></button>
     </div>
   </section>
 </main>
@@ -715,7 +728,7 @@ const COULEURS = {
   // Couleurs de la partie 6
   if (typeof COULEURS === "object") {
     const VAR = { marine: "--marine", bouton: "--bleu", boutonSurvol: "--bleu-fonce", fondPage: "--fond", bordures: "--ligne", texteSecondaire: "--gris",
-                  alerte: "--rouge", aFaire: "--faire", fait: "--vert", neSAppliquePas: "--na" };
+                  alerte: "--rouge", aFaire: "--faire", fait: "--vert", neSAppliquePas: "--na", bande: "--bande" };
     for (const [nom, v] of Object.entries(VAR)) if (/^#[0-9a-f]{3,8}$/i.test(COULEURS[nom] || "")) document.documentElement.style.setProperty(v, COULEURS[nom]);
   }
 
@@ -725,7 +738,7 @@ const COULEURS = {
   t("t-titre", TEXTES.titre); t("t-soustitre", TEXTES.sousTitre); t("t-cours", TEXTES.coursTitre);
   t("t-sigle", TEXTES.coursSigle); t("t-session", TEXTES.coursSession); t("t-questions", TEXTES.questionsTitre);
   t("t-reprendre", TEXTES.reprendre); t("effacer", TEXTES.effacer); t("t-auto", TEXTES.sauvegardeAuto);
-  t("t-consigne", TEXTES.consigne); t("imprimer", TEXTES.imprimer); t("aller-bilan", TEXTES.allerBilan);
+  t("t-consigne", TEXTES.consigne); t("imprimer", TEXTES.imprimer); t("imprimer-bas", TEXTES.imprimer); t("aller-bilan", TEXTES.allerBilan);
   t("enregistrer", TEXTES.enregistrer); t("t-aide-enregistrer", TEXTES.aideEnregistrer); t("t-pied", TEXTES.piedDePage + " " + TEXTES.favoriMaj + " " + TEXTES.version + ".");
   t("t-favori-titre", TEXTES.favoriTitre); t("t-favori-consigne", TEXTES.favoriConsigne); t("favori", TEXTES.favoriNom);
   t("t-favori-clic", TEXTES.favoriClic); t("t-favori-barre", TEXTES.favoriBarre); t("t-favori-maj", TEXTES.favoriMaj);
@@ -771,9 +784,10 @@ const COULEURS = {
       </div>`).join("") + `</div>`).join("") + `</div>`).join("");
 
   function majEcheances() {   // le champ de date n'apparaît que pour les réponses « À faire »
+    const fin = (sessionChoisie() || {}).fin || "";   // le sélecteur n'offre pas de dates après la fin de la session
     document.querySelectorAll("#liste .item").forEach(e => {
       const inp = e.querySelector(".echeance input");
-      if (inp) inp.value = dates[e.dataset.id] || "";
+      if (inp) { inp.value = dates[e.dataset.id] || ""; inp.max = fin; }
       const ch = e.querySelector(".echeance");
       if (ch) ch.hidden = reponses[e.dataset.id] !== "faire";
     });
@@ -822,6 +836,7 @@ const COULEURS = {
     if (r.type === "date") { const id = r.dataset.id; if (r.value) dates[id] = r.value; else delete dates[id]; }
     else if (r.type === "radio" && r.name.startsWith("q-")) { profil[r.name.slice(2)] = r.value; appliquerProfil(); }
     else if (r.type === "radio") { reponses[r.name] = r.value; appliquerProfil(); majEcheances(); }
+    if (r.id === "session") majEcheances();
     if (r.id !== "fichier") { majPastille(); sauver(); }
   });
   $("#sigle").addEventListener("input", sauver);
@@ -901,6 +916,7 @@ const COULEURS = {
   }
   window.addEventListener("beforeprint", () => { afficherBilan(); document.querySelectorAll("#bilan details").forEach(d => d.open = true); });
   $("#imprimer").onclick = () => window.print();
+  $("#imprimer-bas").onclick = () => window.print();
 
   // Enregistrer dans un fichier et rouvrir (rien n'est envoyé ailleurs)
   $("#enregistrer").onclick = () => {
