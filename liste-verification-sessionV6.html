@@ -565,7 +565,6 @@ const COULEURS = {
   .bouton { display: inline-block; background: var(--bleu); color: #fff; border: 0; border-radius: 4px; padding: 9px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
   .bouton:hover { background: var(--bleu-fonce); }
   .bouton.secondaire { background: #fff; color: var(--bleu); border: 1px solid var(--bleu); }
-  .lien-fichier { color: var(--bleu); cursor: pointer; text-decoration: underline; font-size: 14px; }
   .consigne { color: var(--gris); margin: 0 0 6px; }
   .texte-point { white-space: pre-line; }
   .texte-point.sous-point { padding-left: 20px; }
@@ -613,7 +612,6 @@ const COULEURS = {
   legend { font-weight: 600; font-size: 14px; padding: 0; margin-bottom: 4px; }
   .question { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; border-top: 1px solid #eef1f4; }
   .actions-cours { display: flex; gap: 22px; margin-top: 14px; flex-wrap: wrap; }
-  button.lien-fichier { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; }
   .statut { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; margin: 14px 0 10px; padding: 10px 14px; border-radius: 6px; }
   .statut.pret { color: var(--vert); background: var(--vert-f); }
   .statut.pas-pret { color: var(--rouge); background: var(--rouge-f); }
@@ -652,8 +650,8 @@ const COULEURS = {
       </div>
       <fieldset id="questions"><legend id="t-questions"></legend><div id="liste-questions"></div></fieldset>
       <div class="actions-cours">
-        <label class="lien-fichier" for="fichier" id="t-reprendre"></label><input type="file" id="fichier" accept=".json,application/json" hidden>
-        <button type="button" class="lien-fichier" id="effacer"></button>
+        <label class="bouton secondaire" for="fichier" id="t-reprendre"></label><input type="file" id="fichier" accept=".json,application/json" hidden>
+        <button type="button" class="bouton secondaire" id="effacer"></button>
       </div>
       <p class="note" id="t-auto"></p>
     </div>
