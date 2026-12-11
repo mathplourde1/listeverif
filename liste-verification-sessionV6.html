@@ -37,6 +37,7 @@ const TEXTES = {
   coursSession:     "Session",
   reprendre:        "⬆️ Téléverser un bilan enregistré (fichier de sauvegarde)",
   effacer:          "↩️ Réinitialiser ou vérifier un autre cours",
+  allerBilan:       "Accéder au bilan",
   confirmerEffacer: "Effacer toutes les réponses de ce cours ? Pensez à enregistrer votre bilan avant, si vous voulez le garder.",
   sauvegardeAuto:   "Vos réponses sont gardées automatiquement dans ce navigateur, sur cet ordinateur.",
 
@@ -659,6 +660,9 @@ const COULEURS = {
       <p class="consigne" id="t-consigne"></p>
       <div id="liste"></div>
     </div>
+    <div class="actions">
+      <button type="button" class="bouton secondaire" id="aller-bilan"></button>
+    </div>
   </section>
 
   <section id="page-favori" hidden>
@@ -721,7 +725,7 @@ const COULEURS = {
   t("t-titre", TEXTES.titre); t("t-soustitre", TEXTES.sousTitre); t("t-cours", TEXTES.coursTitre);
   t("t-sigle", TEXTES.coursSigle); t("t-session", TEXTES.coursSession); t("t-questions", TEXTES.questionsTitre);
   t("t-reprendre", TEXTES.reprendre); t("effacer", TEXTES.effacer); t("t-auto", TEXTES.sauvegardeAuto);
-  t("t-consigne", TEXTES.consigne); t("imprimer", TEXTES.imprimer);
+  t("t-consigne", TEXTES.consigne); t("imprimer", TEXTES.imprimer); t("aller-bilan", TEXTES.allerBilan);
   t("enregistrer", TEXTES.enregistrer); t("t-aide-enregistrer", TEXTES.aideEnregistrer); t("t-pied", TEXTES.piedDePage + " " + TEXTES.favoriMaj + " " + TEXTES.version + ".");
   t("t-favori-titre", TEXTES.favoriTitre); t("t-favori-consigne", TEXTES.favoriConsigne); t("favori", TEXTES.favoriNom);
   t("t-favori-clic", TEXTES.favoriClic); t("t-favori-barre", TEXTES.favoriBarre); t("t-favori-maj", TEXTES.favoriMaj);
@@ -840,6 +844,7 @@ const COULEURS = {
   }
   $("#onglet-verifier").onclick = () => montrer("verifier");
   $("#onglet-bilan").onclick = () => montrer("bilan");
+  $("#aller-bilan").onclick = () => montrer("bilan");
   $("#onglet-favori").onclick = () => montrer("favori");
   function majPastille() {
     const n = LISTE.filter(it => !masque(it) && reponses[it.id] === "faire").length;
