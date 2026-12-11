@@ -26,7 +26,6 @@
 // ─────────────────────────────────────────────────────────────
 const TEXTES = {
   titre:            "Liste de vérification : changement de session",
-  sousTitre:        "Faculté des sciences de l'administration · Université Laval",
 
   ongletVerifier:   "1. Vérifier mon site",
   ongletBilan:      "2. Mon bilan",
@@ -551,12 +550,11 @@ const COULEURS = {
   header .logo-fsa { position: absolute; top: 16px; right: 28px; height: 46px; }
   h1, h2, h3 { font-family: "Overpass", "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; }
   header h1 { margin: 0; font-size: 22px; font-weight: 700; padding-right: 230px; }
-  header p { margin: 2px 0 12px; color: var(--gris); font-size: 14px; padding-right: 230px; }
   nav { display: flex; gap: 4px; }
-  nav button { background: #dddddd; color: var(--gris); border: 0; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px 6px 0 0; }
-  nav button[aria-selected="true"] { background: var(--fond); color: var(--marine); }
-  nav .onglet-droite { margin-left: auto; font-weight: 400; background: transparent; color: var(--gris); }
-  nav .onglet-droite[aria-selected="true"] { background: transparent; color: var(--marine); }
+  nav button { background: #dddddd; color: var(--gris); border: 1px solid #999999; border-bottom: 0; padding: 9px 17px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px 6px 0 0; }
+  nav button[aria-selected="true"] { background: var(--fond); color: var(--marine); border-color: var(--rouge); }
+  nav .onglet-droite { margin-left: auto; font-weight: 400; background: transparent; color: var(--gris); border: 0; }
+  nav .onglet-droite[aria-selected="true"] { background: transparent; color: var(--marine); border: 0; }
   .bouton.favori { font-size: 16px; padding: 10px 22px; cursor: grab; }
   nav .pastille { display: inline-block; min-width: 22px; padding: 0 7px; margin-left: 6px; border-radius: 11px; background: var(--rouge); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
   main { max-width: 980px; margin: 0 auto; padding: 22px 28px 40px; }
@@ -626,7 +624,7 @@ const COULEURS = {
   .niveaux .barre { margin: 4px 0 2px; }
   .niveaux .libelle { font-size: 13px; font-weight: 600; }
   .lien-aide { font-size: 14px; color: var(--bleu); }
-  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } .rangee, .niveaux { grid-template-columns: 1fr; } .echeance { grid-column: 1; justify-self: start; } header .logo-fsa { height: 32px; top: 12px; } header h1, header p { padding-right: 120px; } }
+  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } .rangee, .niveaux { grid-template-columns: 1fr; } .echeance { grid-column: 1; justify-self: start; } header .logo-fsa { height: 32px; top: 12px; } header h1 { padding-right: 120px; } }
   @media print {
     header, #page-verifier, #page-favori, .actions, footer, .petit-bouton, .options { display: none !important; }
     #page-bilan { display: block !important; }
@@ -641,7 +639,6 @@ const COULEURS = {
 <header>
   <img class="logo-fsa" src="https://www.fsa.ulaval.ca/wp-content/themes/baseUL/img/logo-fsa-FR.svg" alt="Faculté des sciences de l'administration · Université Laval">
   <h1 id="t-titre"></h1>
-  <p id="t-soustitre"></p>
   <nav role="tablist">
     <button role="tab" id="onglet-verifier" aria-selected="true"></button>
     <button role="tab" id="onglet-bilan" aria-selected="false"></button>
@@ -736,7 +733,7 @@ const COULEURS = {
   // Textes de l'interface
   const t = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
   document.title = TEXTES.titre;
-  t("t-titre", TEXTES.titre); t("t-soustitre", TEXTES.sousTitre); t("t-cours", TEXTES.coursTitre);
+  t("t-titre", TEXTES.titre); t("t-cours", TEXTES.coursTitre);
   t("t-sigle", TEXTES.coursSigle); t("t-session", TEXTES.coursSession); t("t-questions", TEXTES.questionsTitre);
   t("t-reprendre", TEXTES.reprendre); t("effacer", TEXTES.effacer); t("t-auto", TEXTES.sauvegardeAuto);
   t("t-consigne", TEXTES.consigne); t("imprimer", TEXTES.imprimer); t("imprimer-bas", TEXTES.imprimer); t("aller-bilan", TEXTES.allerBilan);
