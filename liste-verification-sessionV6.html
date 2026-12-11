@@ -52,6 +52,8 @@ const TEXTES = {
   choixNA:          "Ne s'applique pas",
   datePrevue:       "Date prévue (facultatif)",
   prevuLe:          "Prévu le",
+  notesTitre:       "Notes personnelles",
+  notesConsigne:    "Saisir ici toute information pertinente à valider ou vérifier pour ce cours qui n'a pas été couverte par les items précédents.",
   nonVerifie:       "Pas encore vérifié",
 
   bilanTitre:       "Mon bilan",
@@ -565,7 +567,8 @@ const COULEURS = {
   h2 { font-size: 19px; margin: 0 0 10px; }
   h3 { font-size: 16px; margin: 18px 0 6px; color: var(--gris); text-transform: uppercase; letter-spacing: .03em; }
   label.champ { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 14px; }
-  input[type=text], select { width: 100%; padding: 8px 10px; border: 1px solid var(--ligne); border-radius: 4px; font: inherit; color: var(--marine); }
+  input[type=text], select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--ligne); border-radius: 4px; font: inherit; color: var(--marine); }
+  textarea { background: #fff; resize: vertical; min-height: 96px; }
   .rangee { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
   .bouton { display: inline-block; background: var(--bleu); color: #fff; border: 0; border-radius: 4px; padding: 9px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
   .bouton:hover { background: var(--bleu-fonce); }
@@ -666,6 +669,11 @@ const COULEURS = {
       <p class="consigne" id="t-consigne"></p>
       <div id="liste"></div>
     </div>
+    <div class="carte">
+      <h2 id="t-notes-titre"></h2>
+      <p class="consigne" id="t-notes-consigne"></p>
+      <textarea id="notes" spellcheck="true"></textarea>
+    </div>
     <div class="actions">
       <button type="button" class="bouton secondaire" id="aller-bilan"></button>
     </div>
@@ -737,6 +745,7 @@ const COULEURS = {
   t("t-sigle", TEXTES.coursSigle); t("t-session", TEXTES.coursSession); t("t-questions", TEXTES.questionsTitre);
   t("t-reprendre", TEXTES.reprendre); t("effacer", TEXTES.effacer); t("t-auto", TEXTES.sauvegardeAuto);
   t("t-consigne", TEXTES.consigne); t("imprimer", TEXTES.imprimer); t("imprimer-bas", TEXTES.imprimer); t("aller-bilan", TEXTES.allerBilan);
+  t("t-notes-titre", TEXTES.notesTitre); t("t-notes-consigne", TEXTES.notesConsigne);
   t("enregistrer", TEXTES.enregistrer); t("t-aide-enregistrer", TEXTES.aideEnregistrer); t("t-pied", TEXTES.piedDePage + " " + TEXTES.favoriMaj + " " + TEXTES.version + ".");
   t("t-favori-titre", TEXTES.favoriTitre); t("t-favori-consigne", TEXTES.favoriConsigne); t("favori", TEXTES.favoriNom);
   t("t-favori-clic", TEXTES.favoriClic); t("t-favori-barre", TEXTES.favoriBarre); t("t-favori-maj", TEXTES.favoriMaj);
@@ -798,12 +807,13 @@ const COULEURS = {
   }
 
   // Sauvegarde automatique
-  function etat() { return { outil: "liste-verification-session", version: 2, sigle: $("#sigle").value.trim(), session: $("#session").value, profil, reponses, dates, date: new Date().toISOString().slice(0, 10) }; }
+  function etat() { return { outil: "liste-verification-session", version: 2, sigle: $("#sigle").value.trim(), session: $("#session").value, profil, reponses, dates, notes: $("#notes").value, date: new Date().toISOString().slice(0, 10) }; }
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat())); } catch (e) { /* navigateur sans sauvegarde : on continue sans */ } }
   function charger(d) {
     if (!d || d.outil !== "liste-verification-session" || typeof d.reponses !== "object") return false;
     $("#sigle").value = d.sigle || "";
     $("#session").value = SESSIONS.some(s => s.id === d.session) ? d.session : (SESSIONS[0] && SESSIONS[0].id);
+    $("#notes").value = typeof d.notes === "string" ? d.notes : "";
     for (const k of Object.keys(reponses)) delete reponses[k];
     for (const k of Object.keys(profil)) delete profil[k];
     for (const k of Object.keys(dates)) delete dates[k];
@@ -838,6 +848,7 @@ const COULEURS = {
     if (r.id !== "fichier") { majPastille(); sauver(); }
   });
   $("#sigle").addEventListener("input", sauver);
+  $("#notes").addEventListener("input", sauver);
   $("#effacer").onclick = () => {
     if (!confirm(TEXTES.confirmerEffacer)) return;
     charger({ outil: "liste-verification-session", sigle: "", session: SESSIONS[0] && SESSIONS[0].id, reponses: {}, profil: {} });
@@ -908,6 +919,8 @@ const COULEURS = {
         (faitsNiv.length ? `<details><summary>${esc(TEXTES.dejaFaits)} (${faitsNiv.length})</summary><ul>${faitsNiv.map(it => `<li>${esc(it.texte).replace(/\n/g, "<br>")}</li>`).join("")}</ul></details>` : "") +
         `</div>`;
     }
+    const notes = $("#notes").value.trim();
+    if (notes) html += `<div class="carte"><h2>${esc(TEXTES.notesTitre)}</h2><p class="texte-point">${esc(notes)}</p></div>`;
     const na = LISTE.filter(it => masque(it) || reponses[it.id] === "na");
     if (na.length) html += `<p class="note">${esc(TEXTES.nonApplicables)} ${na.map(it => esc(it.texte.split("\n")[0].replace(/\.$/, ""))).join(" · ")}.</p>`;
     $("#bilan").innerHTML = html;
