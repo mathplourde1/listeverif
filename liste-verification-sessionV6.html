@@ -520,14 +520,14 @@ const COULEURS = {
   marine:           "#3a3a3a",   // titres et texte (gris foncé, Cool Gray 11 assombri)
   bouton:           "#e30513",   // boutons et liens (rouge ULaval, PMS 485)
   boutonSurvol:     "#c00410",   // bouton sous la souris (rouge ULaval foncé)
-  fondPage:         "#f4f6f8",   // fond gris pâle derrière les cartes
+  fondPage:         "#e6e6e6",   // fond gris clair derrière les cartes
   bordures:         "#d9d9d9",   // contours des cartes et des champs
   texteSecondaire:  "#515151",   // petits textes gris (Cool Gray 11, ULaval)
   alerte:           "#e30513",   // pastille de l'onglet Mon bilan et statut « à régler » (rouge ULaval)
   aFaire:           "#a86a00",   // réponse « À faire » (orange foncé, lisible sur blanc)
   fait:             "#357a55",   // réponse « Fait » et barres de progression (vert foncé, lisible sur blanc)
   neSAppliquePas:   "#515151",   // réponse « Ne s'applique pas » (gris, Cool Gray 11, ULaval)
-  bande:            "#e6e6e6",   // bandeau du haut (gris léger)
+  bande:            "#ffffff",   // bandeau du haut (blanc)
 };
 
 
@@ -542,8 +542,8 @@ const COULEURS = {
 <style>
   /* Identité visuelle de l'Université Laval : rouge #e30513 (PMS 485), or #ffc103 (PMS 116),
      gris #515151 (Cool Gray 11). Titres en Overpass, texte en Source Sans 3. */
-  :root { --marine: #3a3a3a; --bleu: #e30513; --bleu-fonce: #c00410; --gris: #515151; --ligne: #d9d9d9; --fond: #f4f6f8;
-          --rouge: #e30513; --rouge-f: #fdeceb; --orange: #8a5a00; --orange-f: #fff4de; --vert: #357a55; --vert-f: #e7f2ec; --faire: #a86a00; --na: #515151; --or: #ffc103; --bande: #e6e6e6; }
+  :root { --marine: #3a3a3a; --bleu: #e30513; --bleu-fonce: #c00410; --gris: #515151; --ligne: #d9d9d9; --fond: #e6e6e6;
+          --rouge: #e30513; --rouge-f: #fdeceb; --orange: #8a5a00; --orange-f: #fff4de; --vert: #357a55; --vert-f: #e7f2ec; --faire: #a86a00; --na: #515151; --or: #ffc103; --bande: #ffffff; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; font-family: "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; color: var(--marine); background: var(--fond); font-size: 15px; line-height: 1.45; }
@@ -553,8 +553,8 @@ const COULEURS = {
   header h1 { margin: 0; font-size: 22px; font-weight: 700; padding-right: 230px; }
   header p { margin: 2px 0 12px; color: var(--gris); font-size: 14px; padding-right: 230px; }
   nav { display: flex; gap: 4px; }
-  nav button { background: transparent; color: var(--gris); border: 0; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px 6px 0 0; }
-  nav button[aria-selected="true"] { background: #fff; color: var(--marine); }
+  nav button { background: #dddddd; color: var(--gris); border: 0; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px 6px 0 0; }
+  nav button[aria-selected="true"] { background: var(--fond); color: var(--marine); }
   nav .onglet-droite { margin-left: auto; font-weight: 400; }
   .bouton.favori { font-size: 16px; padding: 10px 22px; cursor: grab; }
   nav .pastille { display: inline-block; min-width: 22px; padding: 0 7px; margin-left: 6px; border-radius: 11px; background: var(--rouge); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
