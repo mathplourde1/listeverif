@@ -784,9 +784,10 @@ const COULEURS = {
       </div>`).join("") + `</div>`).join("") + `</div>`).join("");
 
   function majEcheances() {   // le champ de date n'apparaît que pour les réponses « À faire »
+    const fin = (sessionChoisie() || {}).fin || "";   // le sélecteur n'offre pas de dates après la fin de la session
     document.querySelectorAll("#liste .item").forEach(e => {
       const inp = e.querySelector(".echeance input");
-      if (inp) inp.value = dates[e.dataset.id] || "";
+      if (inp) { inp.value = dates[e.dataset.id] || ""; inp.max = fin; }
       const ch = e.querySelector(".echeance");
       if (ch) ch.hidden = reponses[e.dataset.id] !== "faire";
     });
@@ -835,6 +836,7 @@ const COULEURS = {
     if (r.type === "date") { const id = r.dataset.id; if (r.value) dates[id] = r.value; else delete dates[id]; }
     else if (r.type === "radio" && r.name.startsWith("q-")) { profil[r.name.slice(2)] = r.value; appliquerProfil(); }
     else if (r.type === "radio") { reponses[r.name] = r.value; appliquerProfil(); majEcheances(); }
+    if (r.id === "session") majEcheances();
     if (r.id !== "fichier") { majPastille(); sauver(); }
   });
   $("#sigle").addEventListener("input", sauver);
