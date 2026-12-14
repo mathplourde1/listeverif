@@ -548,15 +548,16 @@ const COULEURS = {
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; font-family: "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; color: var(--marine); background: var(--fond); font-size: 15px; line-height: 1.45; }
-  header { background: var(--bande); color: var(--marine); padding: 18px 28px 0; border-top: 6px solid var(--or); border-bottom: 1px solid var(--rouge); position: relative; }
-  header .logo-fsa { position: absolute; top: 16px; right: 28px; height: 46px; }
+  header { background: var(--bande); color: var(--marine); padding: 18px 0 0; border-top: 6px solid var(--or); border-bottom: 1px solid var(--rouge); }
+  .entete-contenu { max-width: 980px; margin: 0 auto; padding: 0 28px; position: relative; }
+  header .logo-fsa { position: absolute; top: -2px; right: 28px; height: 46px; }
   h1, h2, h3 { font-family: "Overpass", "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; }
   header h1 { margin: 0; font-size: 22px; font-weight: 700; padding-right: 230px; }
   nav { display: flex; gap: 4px; margin-top: 45px; }
   nav button { background: #dddddd; color: var(--gris); border: 1px solid #999999; border-bottom: 0; padding: 9px 17px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px 6px 0 0; }
   nav button[aria-selected="true"] { background: var(--fond); color: var(--marine); border-color: var(--rouge); position: relative; margin-bottom: -1px; }
-  nav .onglet-droite { margin-left: auto; font-weight: 400; background: transparent; color: var(--gris); border: 0; }
-  nav .onglet-droite[aria-selected="true"] { background: transparent; color: var(--marine); border: 0; }
+  nav .onglet-droite { margin-left: auto; font-weight: 400; background: #eeeeee; color: var(--rouge); border: 0; border-radius: 6px; margin-top: 6px; margin-bottom: 6px; }
+  nav .onglet-droite[aria-selected="true"] { background: #eeeeee; color: var(--rouge); border: 0; margin-bottom: 6px; }
   .bouton.favori { font-size: 16px; padding: 10px 22px; cursor: grab; }
   nav .pastille { display: inline-block; min-width: 22px; padding: 0 7px; margin-left: 6px; border-radius: 11px; background: var(--rouge); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
   main { max-width: 980px; margin: 0 auto; padding: 22px 28px 40px; }
@@ -627,7 +628,7 @@ const COULEURS = {
   .niveaux .barre { margin: 4px 0 2px; }
   .niveaux .libelle { font-size: 13px; font-weight: 600; }
   .lien-aide { font-size: 14px; color: var(--bleu); }
-  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } .rangee, .niveaux { grid-template-columns: 1fr; } .echeance { grid-column: 1; justify-self: start; } header .logo-fsa { height: 32px; top: 12px; } header h1 { padding-right: 120px; } nav { margin-top: 24px; } }
+  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } .rangee, .niveaux { grid-template-columns: 1fr; } .echeance { grid-column: 1; justify-self: start; } header .logo-fsa { height: 32px; top: -6px; } header h1 { padding-right: 120px; } nav { margin-top: 24px; } }
   @media print {
     header, #page-verifier, #page-favori, .actions, footer, .petit-bouton, .options { display: none !important; }
     #page-bilan { display: block !important; }
@@ -640,13 +641,15 @@ const COULEURS = {
 <body>
 <div id="erreur">La page ne peut pas s'afficher : une erreur s'est glissée dans la zone à modifier (souvent une virgule ou un guillemet manquant).</div>
 <header>
-  <img class="logo-fsa" src="https://www.fsa.ulaval.ca/wp-content/themes/baseUL/img/logo-fsa-FR.svg" alt="Faculté des sciences de l'administration · Université Laval">
-  <h1 id="t-titre"></h1>
-  <nav role="tablist">
-    <button role="tab" id="onglet-verifier" aria-selected="true"></button>
-    <button role="tab" id="onglet-bilan" aria-selected="false"></button>
-    <button role="tab" id="onglet-favori" aria-selected="false" class="onglet-droite"></button>
-  </nav>
+  <div class="entete-contenu">
+    <img class="logo-fsa" src="https://www.fsa.ulaval.ca/wp-content/themes/baseUL/img/logo-fsa-FR.svg" alt="Faculté des sciences de l'administration · Université Laval">
+    <h1 id="t-titre"></h1>
+    <nav role="tablist">
+      <button role="tab" id="onglet-verifier" aria-selected="true"></button>
+      <button role="tab" id="onglet-bilan" aria-selected="false"></button>
+      <button role="tab" id="onglet-favori" aria-selected="false" class="onglet-droite"></button>
+    </nav>
+  </div>
 </header>
 <main>
   <section id="page-verifier">
