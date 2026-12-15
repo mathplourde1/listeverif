@@ -34,6 +34,7 @@ const TEXTES = {
   coursTitre:       "Mon cours",
   coursSigle:       "Sigle du cours (ex. MNG-1000)",
   coursSession:     "Session",
+  boutonDatesCles:  "📅 Dates clés de la session",
   reprendre:        "⬆️ Téléverser un bilan enregistré (fichier de sauvegarde)",
   effacer:          "↩️ Réinitialiser ou vérifier un autre cours",
   allerBilan:       "Accéder au bilan",
@@ -104,6 +105,8 @@ const SESSIONS = [
     nom:    "Hiver 2027",
     debut:  "2027-01-11",
     fin:    "2027-04-23",
+    // Facultatif : lien vers le fichier des dates clés de la session (bouton sous le menu Session)
+    datesCles: "https://ulavaldti.sharepoint.com/:x:/s/ServicepdagogiqueFSAULaval/IQA1TPKMZyYHT78GFXaemMXPAY95vi2vOnVot6fffR_tAPI?e=vaiVb4",
   },
   {
     id:     "E27",
@@ -571,6 +574,7 @@ const COULEURS = {
   input[type=text], select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--ligne); border-radius: 4px; font: inherit; color: var(--marine); }
   textarea { background: #fff; resize: vertical; min-height: 96px; }
   .rangee { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .dates-cles { display: inline-block; margin-top: 8px; font-size: 13px; padding: 6px 12px; text-decoration: none; }
   .bouton { display: inline-block; background: var(--bleu); color: #fff; border: 0; border-radius: 4px; padding: 9px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
   .bouton:hover { background: var(--bleu-fonce); }
   .bouton.secondaire { background: #fff; color: var(--bleu); border: 1px solid var(--bleu); }
@@ -664,7 +668,7 @@ const COULEURS = {
       <h2 id="t-cours"></h2>
       <div class="rangee">
         <div><label class="champ" for="sigle" id="t-sigle"></label><input type="text" id="sigle" autocomplete="off"></div>
-        <div><label class="champ" for="session" id="t-session"></label><select id="session"></select></div>
+        <div><label class="champ" for="session" id="t-session"></label><select id="session"></select><a class="bouton secondaire dates-cles" id="dates-cles" target="_blank" rel="noopener" hidden></a></div>
       </div>
       <fieldset id="questions"><legend id="t-questions"></legend><div id="liste-questions"></div></fieldset>
     </div>
@@ -745,7 +749,7 @@ const COULEURS = {
   const t = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
   document.title = TEXTES.titre;
   t("t-titre", TEXTES.titre); t("t-cours", TEXTES.coursTitre);
-  t("t-sigle", TEXTES.coursSigle); t("t-session", TEXTES.coursSession); t("t-questions", TEXTES.questionsTitre);
+  t("t-sigle", TEXTES.coursSigle); t("t-session", TEXTES.coursSession); t("t-questions", TEXTES.questionsTitre); t("dates-cles", TEXTES.boutonDatesCles);
   t("t-reprendre", TEXTES.reprendre); t("effacer", TEXTES.effacer); t("t-auto", TEXTES.sauvegardeAuto);
   t("t-consigne", TEXTES.consigne); t("imprimer", TEXTES.imprimer); t("imprimer-bas", TEXTES.imprimer); t("aller-bilan", TEXTES.allerBilan);
   t("t-notes-titre", TEXTES.notesTitre); t("t-notes-consigne", TEXTES.notesConsigne);
@@ -802,6 +806,13 @@ const COULEURS = {
       if (ch) ch.hidden = reponses[e.dataset.id] !== "faire";
     });
   }
+
+  function majDatesCles() {   // le bouton des dates clés n'apparaît que si la session en a un (zone modifiable)
+    const a = $("#dates-cles");
+    const lien = (sessionChoisie() || {}).datesCles || "";
+    if (lien) a.href = lien;
+    a.hidden = !lien;
+  }
   majEcheances();
 
   function appliquerProfil() {   // masque les points et les titres sans point visible
@@ -826,7 +837,7 @@ const COULEURS = {
     const dd = (d && typeof d.dates === "object" && d.dates) || {};
     for (const it of LISTE) { const v = dd[it.id]; if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) dates[it.id] = v; }
     for (const q of QUESTIONS) { const v = (d.profil || {})[q.id]; if (v === "oui" || v === "non") { profil[q.id] = v; document.getElementById(`q-${q.id}-${v}`).checked = true; } }
-    appliquerProfil(); majEcheances(); majPastille();
+    appliquerProfil(); majEcheances(); majDatesCles(); majPastille();
     return true;
   }
 
@@ -847,7 +858,7 @@ const COULEURS = {
     if (r.type === "date") { const id = r.dataset.id; if (r.value) dates[id] = r.value; else delete dates[id]; }
     else if (r.type === "radio" && r.name.startsWith("q-")) { profil[r.name.slice(2)] = r.value; appliquerProfil(); }
     else if (r.type === "radio") { reponses[r.name] = r.value; appliquerProfil(); majEcheances(); }
-    if (r.id === "session") majEcheances();
+    if (r.id === "session") { majEcheances(); majDatesCles(); }
     if (r.id !== "fichier") { majPastille(); sauver(); }
   });
   $("#sigle").addEventListener("input", sauver);
@@ -952,7 +963,7 @@ const COULEURS = {
 
   // Au chargement : on retrouve les réponses gardées dans ce navigateur
   try { charger(JSON.parse(localStorage.getItem(CLE) || "null")); } catch (e) {}
-  appliquerProfil(); majPastille();
+  appliquerProfil(); majDatesCles(); majPastille();
 })();
 </script>
 </body>
